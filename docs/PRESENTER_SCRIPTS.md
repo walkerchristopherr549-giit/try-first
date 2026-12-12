@@ -40,6 +40,12 @@
 - Atomic IndexedDB persistence (`src/storage/adapter.ts`) with cross-tab idempotency, in-memory fallback, shared-device local profiles, isolated `ns_demo` reset, and device-only Facilitator totals.
 - Staged-then-verified Offline Practice Pack (`v1.0.0`), VitePWA Service Worker with offline navigation fallback, and in-app install UI.
 
+### Link Guard V2 (added)
+- School-published protected links (`/v/<opaque-id>`) with a first-party check screen, exact reviewed-host enforcement, single-use two-minute Continue token, QR/share and immediate revocation.
+- Public `/check` paste/QR checker where unknown clean domains stay amber, plus a publisher dashboard at `/admin`.
+- Hardened extension V2.0.0 with exact-URL single-use approvals and honest address-only copy; Chrome and Firefox packages.
+- See `docs/V2_MOBILE_LINKS.md` for the 60-second demo, support matrix and test evidence.
+
 ### Remaining Work / Pilot Next Steps
 - Collect 6–8 real student pilot sessions using `docs/FIELD_TEST_SHEET.md` and populate the 2:20–2:45 presentation observation slot.
 - Optional: swap in official high-res raster GiiT logos via `src/config/brand.ts` (`logoAssetUrl`).

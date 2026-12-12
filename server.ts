@@ -5,8 +5,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { GoogleGenAI, LiveServerMessage, Modality } from '@google/genai';
 import { WebSocketServer } from 'ws';
+import QRCode from 'qrcode';
 import { collectExtensionEntries, createZipArchive } from './src/utils/zip';
 import { extractCompanyHint, inspectUrl } from './src/engine/linkGuard';
+import {
+  LINK_POLICY_VERSION,
+  getInstitution,
+} from './src/engine/protectedLinks';
+import { AdminAuth, ADMIN_COOKIE_NAME, type AdminSession } from './src/server/adminAuth';
+import { ProtectedLinkService, isValidLinkId } from './src/server/protectedLinkService';
+import { ProtectionLinkStore } from './src/server/protectedLinkStore';
 
 const PORT = 3000;
 
@@ -189,10 +197,207 @@ function formatReadableApiError(err: unknown): string {
   return 'Live web search is temporarily unavailable; showing local verification.';
 }
 
+function parseCookies(header: string | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!header) return out;
+  for (const part of header.split(';')) {
+    const separator = part.indexOf('=');
+    if (separator <= 0) continue;
+    const key = part.slice(0, separator).trim();
+    const value = part.slice(separator + 1).trim();
+    try {
+      out[key] = decodeURIComponent(value);
+    } catch {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+
+function requestOrigin(req: express.Request): string {
+  const configured = process.env.TRYFIRST_PUBLIC_ORIGIN;
+  if (configured && /^https?:\/\//i.test(configured)) {
+    return configured.replace(/\/+$/, '');
+  }
+  return `${req.protocol}://${req.get('host') || `localhost:${PORT}`}`;
+}
+
+function isSameOriginRequest(req: express.Request): boolean {
+  const origin = req.get('origin');
+  if (!origin) return true;
+  try {
+    return new URL(origin).origin === new URL(requestOrigin(req)).origin;
+  } catch {
+    return false;
+  }
+}
+
+interface RateBucket {
+  count: number;
+  resetAtMs: number;
+}
+
+function createRateLimiter() {
+  const buckets = new Map<string, RateBucket>();
+  return function allow(key: string, max: number, windowMs: number): boolean {
+    const now = Date.now();
+    if (buckets.size > 5000) {
+      for (const [bucketKey, bucket] of buckets) {
+        if (bucket.resetAtMs <= now) buckets.delete(bucketKey);
+      }
+    }
+    const current = buckets.get(key);
+    if (!current || current.resetAtMs <= now) {
+      buckets.set(key, { count: 1, resetAtMs: now + windowMs });
+      return true;
+    }
+    if (current.count >= max) return false;
+    current.count += 1;
+    return true;
+  };
+}
+
+function continueNoticeFor(reason: string): string {
+  switch (reason) {
+    case 'link_expired':
+      return 'expired';
+    case 'link_revoked':
+      return 'revoked';
+    case 'link_missing':
+      return 'missing';
+    case 'institution_unknown':
+    case 'directory_stale':
+      return 'unavailable';
+    case 'invalid_token':
+    case 'expired_token':
+    case 'used_token':
+      return 'invalid_token';
+    default:
+      return 'blocked';
+  }
+}
+
 async function createServer() {
   const app = express();
   const server = http.createServer(app);
   app.use(express.json({ limit: '16kb' }));
+  app.use(express.urlencoded({ extended: false, limit: '16kb' }));
+
+  const isProduction = process.env.NODE_ENV === 'production';
+  const demoMode =
+    process.env.TRYFIRST_DEMO_MODE === 'true' ||
+    (!isProduction && process.env.TRYFIRST_DEMO_MODE !== 'false');
+  const envPublisherKey = process.env.TRYFIRST_PUBLISHER_KEY;
+  const publisherKey = envPublisherKey || (!isProduction ? 'tryfirst-demo' : '');
+  // Optional comma-separated institution allowlist for the configured key.
+  // Unset means all reviewed institutions (the local demo default). A school
+  // pilot should set this so its publisher cannot create or revoke links for
+  // another school.
+  const publisherScope = (process.env.TRYFIRST_PUBLISHER_SCOPE ?? '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean);
+  // Only ever publish the well-known development key, never a configured
+  // production secret, and only when the built-in demo fixtures are active.
+  const demoPublisherHint =
+    !isProduction && !envPublisherKey && demoMode ? 'tryfirst-demo' : null;
+  const adminAuth = new AdminAuth({
+    accessKey: publisherKey,
+    enabled: Boolean(publisherKey),
+    institutionIds: publisherScope,
+  });
+  const linkStorePath =
+    process.env.TRYFIRST_LINK_STORE ||
+    path.join(process.cwd(), 'data', 'protected-links.json');
+  const linkService = new ProtectedLinkService({
+    store: new ProtectionLinkStore(linkStorePath),
+    secret: process.env.TRYFIRST_LINK_SECRET,
+    demoMode,
+  });
+  linkService.seedDemoFixtures();
+  const allowRequest = createRateLimiter();
+
+  // `form-action 'self'` would also apply to the final 303 response and block
+  // the approved destination. The only form on student pages is the token-bound
+  // continue POST, so keep the other restrictive directives without form-action.
+  const csp = isProduction
+    ? "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+    : "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' ws: wss:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
+
+  app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=()');
+    res.setHeader('Content-Security-Policy', csp);
+    if (
+      req.path.startsWith('/api/') ||
+      req.path.startsWith('/v/') ||
+      req.path === '/check' ||
+      req.path === '/admin'
+    ) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+    }
+    next();
+  });
+
+  const getAdminSession = (req: express.Request) =>
+    adminAuth.getSession(parseCookies(req.headers.cookie)[ADMIN_COOKIE_NAME]);
+
+  const canAccessInstitution = (session: AdminSession, institutionId: string) =>
+    !session.institutionIds || session.institutionIds.includes(institutionId);
+
+  const requireAdmin: express.RequestHandler = (req, res, next) => {
+    const session = getAdminSession(req);
+    if (!session) {
+      res.status(401).json({ error: 'Publisher sign-in required.' });
+      return;
+    }
+    res.locals.adminSession = session;
+    next();
+  };
+
+  const requirePublisherMutation: express.RequestHandler = (req, res, next) => {
+    const session = getAdminSession(req);
+    if (!session) {
+      res.status(401).json({ error: 'Publisher sign-in required.' });
+      return;
+    }
+    if (!isSameOriginRequest(req)) {
+      res.status(403).json({ error: 'Cross-origin publisher request rejected.' });
+      return;
+    }
+    if (!adminAuth.verifyCsrf(session, req.get('x-tryfirst-csrf'))) {
+      res.status(403).json({ error: 'Missing or invalid CSRF token.' });
+      return;
+    }
+    res.locals.adminSession = session;
+    next();
+  };
+
+  const publisherSessionPayload = (req: express.Request, session: AdminSession | null) => ({
+    authenticated: true,
+    name: session?.name ?? 'School publisher',
+    csrfToken: session?.csrfToken ?? '',
+    demoMode,
+    publisherEnabled: adminAuth.isEnabled(),
+    demoPublisherKey: demoPublisherHint,
+    policyVersion: LINK_POLICY_VERSION,
+    publicBaseUrl: requestOrigin(req),
+    institutionScope: session?.institutionIds ?? null,
+    institutions: linkService
+      .getInstitutionOptions()
+      .filter((entry) => (session ? canAccessInstitution(session, entry.id) : true))
+      .map((entry) => ({
+        id: entry.id,
+        organization: entry.organization,
+        category: entry.category,
+        officialHost: entry.officialHost,
+        demoOnly: Boolean(entry.demoOnly),
+      })),
+  });
 
   // Optional AI hint rephraser: accepts ONLY scenarioId, stepId, and approvedHint.
   // Bounded latency + strict output validation + deterministic fallback to authored hint.
@@ -257,6 +462,13 @@ async function createServer() {
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
+    // Optional AI lookup can incur provider cost, so keep the legacy endpoint
+    // bounded even though the local check itself is cheap.
+    if (!allowRequest(`extension-verify:${req.ip}`, 30, 60_000)) {
+      res.status(429).json({ error: 'Too many company lookups. Wait a minute.' });
+      return;
+    }
+
     const { url, companyHint } = (req.body ?? {}) as {
       url?: unknown;
       companyHint?: unknown;
@@ -314,7 +526,9 @@ async function createServer() {
     try {
       const prompt = [
         'Verify the legitimate official organization referenced by this link or recruitment post.',
-        `Inspected URL: ${localInspection.normalizedUrl}`,
+        // Privacy: only the hostname is sent to the AI search. Paths, queries,
+        // fragments and continuation tokens must never leave the server.
+        `Inspected hostname: ${localInspection.parsed.hostname}`,
         `Suspected organization / person: ${queryTarget}`,
         'Return ONLY a compact JSON object with keys:',
         '{',
@@ -485,9 +699,12 @@ async function createServer() {
     const previewNames = [
       'manifest.json',
       'config.js',
+      'guard-core.js',
       'background.js',
       'verify.html',
       'verify.js',
+      'landing.html',
+      'landing.js',
       'rules.js',
       'content.js',
       'popup.html',
@@ -499,6 +716,207 @@ async function createServer() {
         content: fs.readFileSync(path.join(extDir, name), 'utf8'),
       }));
     res.json({ files });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Protected links (V2): opaque school links that open a first-party check
+  // page before the destination is contacted. The destination URL is never
+  // serialized by a public endpoint and no destination fetch happens here.
+  // ---------------------------------------------------------------------------
+  app.get('/api/public/links/:id', (req, res) => {
+    if (!allowRequest(`resolve:${req.ip}`, 120, 60_000)) {
+      res.status(429).json({ error: 'Too many checks. Wait a minute and try again.' });
+      return;
+    }
+    const view = linkService.getPublicView(req.params.id);
+    res.json(view);
+  });
+
+  app.post('/v/:id/continue', (req, res) => {
+    if (!allowRequest(`continue:${req.ip}`, 30, 60_000)) {
+      res.status(429).send('Too many continue attempts. Wait a minute and try again.');
+      return;
+    }
+    const id = req.params.id;
+    if (!isValidLinkId(id)) {
+      res.redirect(303, '/check?notice=invalid_link');
+      return;
+    }
+    const token = typeof req.body?.token === 'string' ? req.body.token : '';
+    const result = linkService.consumeContinue(id, token);
+    if (result.ok) {
+      res.status(303);
+      res.setHeader('Location', result.destinationUrl);
+      res.end();
+      return;
+    }
+    const notice = continueNoticeFor(result.reason);
+    res.redirect(303, `/v/${encodeURIComponent(id)}?notice=${encodeURIComponent(notice)}`);
+  });
+
+  app.get('/api/admin/session', (req, res) => {
+    const session = getAdminSession(req);
+    if (!session) {
+      res.json({
+        authenticated: false,
+        publisherEnabled: adminAuth.isEnabled(),
+        demoMode,
+        demoPublisherKey: demoPublisherHint,
+        policyVersion: LINK_POLICY_VERSION,
+        publicBaseUrl: requestOrigin(req),
+      });
+      return;
+    }
+    res.json(publisherSessionPayload(req, session));
+  });
+
+  app.post('/api/admin/login', (req, res) => {
+    if (!isSameOriginRequest(req)) {
+      res.status(403).json({ error: 'Cross-origin sign-in rejected.' });
+      return;
+    }
+    if (!allowRequest(`login:${req.ip}`, 10, 5 * 60_000)) {
+      res.status(429).json({ error: 'Too many sign-in attempts. Wait five minutes.' });
+      return;
+    }
+    const accessKey = typeof req.body?.accessKey === 'string' ? req.body.accessKey : '';
+    const displayName = typeof req.body?.name === 'string' ? req.body.name : '';
+    if (!accessKey || accessKey.length > 200) {
+      res.status(400).json({ error: 'Enter the school publisher key.' });
+      return;
+    }
+    const result = adminAuth.login(accessKey, displayName, req.ip || 'unknown');
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    const secureCookie = req.secure || req.get('x-forwarded-proto') === 'https';
+    res.cookie(ADMIN_COOKIE_NAME, result.session.token, {
+      httpOnly: true,
+      sameSite: 'strict',
+      secure: secureCookie,
+      path: '/',
+      maxAge: 8 * 60 * 60 * 1000,
+    });
+    res.json(publisherSessionPayload(req, result.session));
+  });
+
+  app.post('/api/admin/logout', (req, res) => {
+    if (!isSameOriginRequest(req)) {
+      res.status(403).json({ error: 'Cross-origin sign-out rejected.' });
+      return;
+    }
+    adminAuth.logout(parseCookies(req.headers.cookie)[ADMIN_COOKIE_NAME]);
+    res.clearCookie(ADMIN_COOKIE_NAME, { path: '/' });
+    res.json({ ok: true });
+  });
+
+  app.get('/api/links', requireAdmin, (req, res) => {
+    const session = res.locals.adminSession as AdminSession;
+    const links = linkService
+      .listLinks()
+      .filter((link) => canAccessInstitution(session, link.institutionId));
+    res.json({
+      links,
+      publicBaseUrl: requestOrigin(req),
+      demoMode,
+      policyVersion: LINK_POLICY_VERSION,
+    });
+  });
+
+  app.post('/api/links', requirePublisherMutation, (req, res) => {
+    const session = res.locals.adminSession as AdminSession;
+    if (!allowRequest(`create:${session.token}`, 30, 60_000)) {
+      res.status(429).json({ error: 'Too many published links. Wait a minute.' });
+      return;
+    }
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    if (
+      typeof body.destinationUrl !== 'string' ||
+      typeof body.institutionId !== 'string' ||
+      typeof body.purpose !== 'string' ||
+      typeof body.expiresAt !== 'string'
+    ) {
+      res.status(400).json({ error: 'Provide a destination, institution, purpose and expiry.' });
+      return;
+    }
+    if (!canAccessInstitution(session, body.institutionId)) {
+      res.status(403).json({ error: 'This publisher key is not allowed to publish for that school.' });
+      return;
+    }
+    const result = linkService.createLink({
+      destinationUrl: body.destinationUrl,
+      institutionId: body.institutionId,
+      purpose: body.purpose,
+      expiresAt: body.expiresAt,
+      createdBy: session.name,
+    });
+    if (!result.ok) {
+      res.status(result.status).json({
+        error: result.message,
+        reasonCodes: result.reasonCodes,
+      });
+      return;
+    }
+    res.status(201).json({
+      link: result.link,
+      publicBaseUrl: requestOrigin(req),
+    });
+  });
+
+  app.post('/api/links/:id/revoke', requirePublisherMutation, (req, res) => {
+    const session = res.locals.adminSession as AdminSession;
+    if (!allowRequest(`revoke:${session.token}`, 30, 60_000)) {
+      res.status(429).json({ error: 'Too many revocations. Wait a minute.' });
+      return;
+    }
+    const existing = linkService.getAdminLink(req.params.id);
+    if (!existing) {
+      res.status(404).json({ error: 'Link not found.' });
+      return;
+    }
+    if (!canAccessInstitution(session, existing.institutionId)) {
+      res.status(403).json({ error: 'This publisher key is not allowed to manage that school link.' });
+      return;
+    }
+    const updated = linkService.revokeLink(req.params.id, session.name);
+    if (!updated) {
+      res.status(404).json({ error: 'Link not found.' });
+      return;
+    }
+    res.json({ link: updated });
+  });
+
+  app.get('/api/links/:id/qr.svg', requireAdmin, async (req, res) => {
+    const session = res.locals.adminSession as AdminSession;
+    const id = req.params.id;
+    const existing = isValidLinkId(id) ? linkService.getAdminLink(id) : null;
+    if (!existing) {
+      res.status(404).json({ error: 'Link not found.' });
+      return;
+    }
+    if (!canAccessInstitution(session, existing.institutionId)) {
+      res.status(403).json({ error: 'This publisher key is not allowed to manage that school link.' });
+      return;
+    }
+    const shareUrl = `${requestOrigin(req)}/v/${id}`;
+    try {
+      const svg = await QRCode.toString(shareUrl, {
+        type: 'svg',
+        margin: 1,
+        width: 512,
+        errorCorrectionLevel: 'M',
+        color: { dark: '#0D1B3E', light: '#FFFFFF' },
+      });
+      res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+      res.setHeader(
+        'Content-Disposition',
+        `${req.query.download === '1' ? 'attachment' : 'inline'}; filename="tryfirst-${id}.svg"`
+      );
+      res.send(svg);
+    } catch {
+      res.status(500).json({ error: 'Could not generate the QR code.' });
+    }
   });
 
   if (process.env.NODE_ENV !== 'production') {
@@ -644,6 +1062,21 @@ async function createServer() {
 
   server.listen(PORT, '0.0.0.0', () => {
     console.log(`TryFirst server running on http://localhost:${PORT}`);
+    if (demoMode) {
+      console.log('Demo protected links (isolated fixtures are seeded in data/protected-links.json):');
+      console.log(`  Green:   http://localhost:${PORT}/v/demo-green-class-portal`);
+      console.log(`  Blocked: http://localhost:${PORT}/v/demo-blocked-lookalike`);
+      console.log(`  Expired: http://localhost:${PORT}/v/demo-expired-class-link`);
+      console.log(`  Revoked: http://localhost:${PORT}/v/demo-revoked-class-link`);
+      console.log(`  Publisher dashboard: http://localhost:${PORT}/admin`);
+      if (!envPublisherKey) {
+        console.log('  Development publisher key: tryfirst-demo (never use this in production)');
+      }
+    } else if (!adminAuth.isEnabled()) {
+      console.warn(
+        'Publisher dashboard disabled. Set TRYFIRST_PUBLISHER_KEY to enable protected-link publishing.'
+      );
+    }
   });
 }
 

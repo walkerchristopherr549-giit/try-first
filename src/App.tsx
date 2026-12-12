@@ -33,7 +33,10 @@ import { MissionWorkspaceView } from './views/MissionWorkspaceView';
 import { MobileVerifyView } from './views/MobileVerifyView';
 import { PacksProfilesView } from './views/PacksProfilesView';
 import { PassportView } from './views/PassportView';
+import { ProtectedLinkView } from './views/ProtectedLinkView';
+import { PublicCheckView } from './views/PublicCheckView';
 import { ResultsReplayView } from './views/ResultsReplayView';
+import { SchoolAdminView } from './views/SchoolAdminView';
 
 function parseLocation(): AppRoute {
   const pathname = window.location.pathname || '/';
@@ -61,6 +64,25 @@ function parseLocation(): AppRoute {
   if (pathname === '/demo') return { name: 'demo' };
   if (pathname === '/translate') return { name: 'translate' };
   if (pathname === '/extension') return { name: 'extension' };
+  if (pathname === '/check') {
+    return { name: 'check', notice: params.get('notice') ?? undefined };
+  }
+  if (pathname === '/admin') return { name: 'admin' };
+  if (pathname.startsWith('/v/')) {
+    let linkId = '';
+    try {
+      linkId = decodeURIComponent(pathname.replace('/v/', '').split('/')[0] ?? '');
+    } catch {
+      linkId = '';
+    }
+    if (linkId) {
+      return {
+        name: 'protected-link',
+        linkId,
+        notice: params.get('notice') ?? undefined,
+      };
+    }
+  }
   if (pathname === '/verify') {
     return {
       name: 'verify',
@@ -361,6 +383,18 @@ export default function App() {
       setDownloadingPack(false);
     }
   };
+
+  // V2 mobile screens are standalone so the first safety check is never mixed
+  // with learner navigation, and they do not wait for learner storage.
+  if (route.name === 'protected-link') {
+    return <ProtectedLinkView linkId={route.linkId} notice={route.notice} />;
+  }
+  if (route.name === 'check') {
+    return <PublicCheckView onNavigate={navigate} initialNotice={route.notice} />;
+  }
+  if (route.name === 'admin') {
+    return <SchoolAdminView onNavigate={navigate} />;
+  }
 
   if (!repo) {
     return (

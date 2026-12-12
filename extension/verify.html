@@ -19,9 +19,10 @@
           />
           <div>
             <p class="eyebrow">TryFirst Link Guard by G2T · Pre-Site Verification</p>
-            <h1 id="gate-heading" class="heading">Performing security verification...</h1>
+            <h1 id="gate-heading" class="heading">Checking this link…</h1>
             <p id="gate-subtitle" class="subtitle">
-              Inspecting destination locally before any 3rd-party websites, scripts, or verification gates load.
+              TryFirst checks the address text locally. It does not open the page or inspect its forms, fees, scripts
+              or trackers.
             </p>
           </div>
         </header>
@@ -70,16 +71,20 @@
           <button id="btn-proceed" type="button" class="btn btn-primary hidden">
             Proceed to Site
           </button>
+          <a id="btn-safe-home" class="btn btn-secondary hidden" href="#">
+            TryFirst link checker
+          </a>
         </div>
 
         <footer class="gate-footer">
-          <span>Verified by TryFirst Link Guard before 3rd-party connections</span>
-          <span>Real official site &amp; contacts check</span>
+          <span>Address checked locally by TryFirst Link Guard</span>
+          <span>Page contents, forms and fees were not inspected</span>
         </footer>
       </section>
     </main>
 
     <script src="config.js"></script>
+    <script src="guard-core.js"></script>
     <script src="rules.js"></script>
     <script src="verify.js"></script>
   </body>

@@ -3,6 +3,16 @@
 
   var HOST_ID = 'tryfirst-link-guard-overlay-host';
   var guardEnabled = true;
+  var CORE = typeof window !== 'undefined' ? window.TryFirstGuardCore : null;
+  var API_BASE =
+    (typeof window !== 'undefined' && window.TRYFIRST_CONFIG && window.TRYFIRST_CONFIG.apiBase) || '';
+
+  // The guard must not prompt on TryFirst's own warning, protected-link or
+  // checker pages. Those pages perform their own check and would otherwise
+  // create duplicate prompts.
+  if (CORE && CORE.isTryFirstAppUrl(window.location.href, API_BASE)) {
+    return;
+  }
 
   if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
     chrome.storage.local.get(['tryfirstGuardEnabled'], function (data) {
@@ -54,7 +64,13 @@
       if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
         chrome.runtime.sendMessage(
           { type: 'APPROVE_NAVIGATION', url: url, verdict: verdict },
-          go
+          function (response) {
+            if (chrome.runtime.lastError || !response || !response.ok) {
+              removeOverlay();
+              return;
+            }
+            go();
+          }
         );
         return;
       }
@@ -62,6 +78,20 @@
       // fallback
     }
     go();
+  }
+
+  function openVerifyTab(url) {
+    try {
+      if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
+        chrome.runtime.sendMessage({ type: 'OPEN_VERIFY_TAB', url: url }, function () {
+          void chrome.runtime.lastError;
+        });
+        return true;
+      }
+    } catch (err) {
+      // fall through to no-op
+    }
+    return false;
   }
 
   function removeOverlay() {
@@ -206,7 +236,7 @@
 
     var officialNote = result.matchedOfficial
       ? '<p class="tf-note">' + escapeHtml(result.matchedOfficial.notes) + '</p>'
-      : '<p class="tf-note">TryFirst verified this destination before any 3rd-party server, tracker, or external security gate loaded.</p>';
+      : '<p class="tf-note">TryFirst inspected the address text only. It did not open the page or inspect forms, fees, scripts or trackers.</p>';
 
     var statusKickerClass = isSafe ? 'tf-kicker safe' : isDanger ? 'tf-kicker danger' : 'tf-kicker warn';
     var proceedVerdictBoxClass = isSafe ? 'tf-verdict safe' : isDanger ? 'tf-verdict danger' : 'tf-verdict warn';
@@ -220,14 +250,19 @@
       (result.matchedOfficial && (result.matchedOfficial.careersUrl || result.matchedOfficial.officialUrl)) ||
       result.suggestedRealLink;
 
+    // A blocked (danger) result has no onward action. A caution result keeps a
+    // deliberately secondary, explicitly labelled continuation for desktop
+    // users who typed an unknown address themselves.
     var actionButtonsHtml = isSafe
       ? '<button type="button" class="tf-btn tf-btn-safe" id="tf-proceed-safe">Proceed to Site</button>' +
         '<button type="button" class="tf-btn tf-btn-ghost" id="tf-stay-safe">Stay Here</button>'
       : '<button type="button" class="tf-btn tf-btn-primary" id="tf-stay-safe">Go Back Safely</button>' +
-        (result.matchedOfficial
+        (!isDanger && result.matchedOfficial
           ? '<button type="button" class="tf-btn tf-btn-secondary" id="tf-open-real">Open Real Official Site</button>'
           : '') +
-        '<button type="button" class="tf-btn tf-btn-ghost" id="tf-proceed-risk">Proceed anyway</button>';
+        (!isDanger
+          ? '<button type="button" class="tf-btn tf-btn-ghost" id="tf-proceed-risk">Continue anyway (not recommended)</button>'
+          : '');
 
     var initialContactsHtml = buildContactsMarkup(
       result,
@@ -299,7 +334,7 @@
       '    <div class="tf-head">' +
       logoMarkup +
       '      <div>' +
-      '        <p class="' + statusKickerClass + '">TryFirst Pre-Site Security Verification</p>' +
+      '        <p class="' + statusKickerClass + '">TryFirst Link Guard · Address Check</p>' +
       '        <h2 id="tf-guard-title" class="tf-title">' + escapeHtml(result.headline) + '</h2>' +
       '      </div>' +
       '    </div>' +
@@ -342,6 +377,22 @@
       });
     }
 
+    var previousFocus = document.activeElement;
+    var onKeyDown = function (event) {
+      if (event.key === 'Escape') {
+        removeOverlay();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown, true);
+    var hostObserver = new MutationObserver(function () {
+      if (!document.getElementById(HOST_ID)) {
+        document.removeEventListener('keydown', onKeyDown, true);
+        hostObserver.disconnect();
+        if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
+      }
+    });
+    hostObserver.observe(document.documentElement, { childList: true });
+
     var realBtn = shadow.getElementById('tf-open-real');
     if (realBtn) {
       realBtn.addEventListener('click', function () {
@@ -354,6 +405,13 @@
       riskProceedBtn.addEventListener('click', function () {
         approveAndGo(tappedUrl, result.verdict, anchorEl);
       });
+    }
+
+    var focusTarget = safeProceedBtn || shadow.getElementById('tf-open-real') || stayBtn;
+    if (focusTarget && typeof focusTarget.focus === 'function') {
+      window.setTimeout(function () {
+        focusTarget.focus();
+      }, 0);
     }
 
     if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
@@ -381,36 +439,68 @@
     }
   }
 
+  function handleGuardedActivation(event, anchor) {
+    if (!guardEnabled || !window.TryFirstLinkGuard) return;
+    if (anchor.getAttribute('data-tryfirst-bypass') === '1') return;
+    if (anchor.hasAttribute('download')) return;
+
+    var href = anchor.href;
+    if (!href || href.indexOf('http') !== 0) return;
+    if (CORE && CORE.isTryFirstAppUrl(href, API_BASE)) return;
+
+    try {
+      var destUrl = new URL(href);
+      if (destUrl.origin === window.location.origin) return;
+    } catch (e) {
+      return;
+    }
+
+    // External link activations are stopped before the browser connects to the
+    // destination when JavaScript receives the event in time.
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+
+    var opensNewTab =
+      event.button === 1 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      String(anchor.target || '').toLowerCase() === '_blank';
+
+    if (opensNewTab) {
+      if (openVerifyTab(href)) return;
+    }
+
+    var result = window.TryFirstLinkGuard.inspectUrl(href);
+    if (result.verdict === 'danger' || result.verdict === 'caution') {
+      recordBlockedEvent(href, result);
+    }
+    showPreSiteVerificationModal(href, result, anchor);
+  }
+
   document.addEventListener(
     'click',
     function (event) {
-      if (!guardEnabled || !window.TryFirstLinkGuard) return;
       var target = event.target;
       if (!target || typeof target.closest !== 'function') return;
       var anchor = target.closest('a[href]');
       if (!anchor) return;
-      if (anchor.getAttribute('data-tryfirst-bypass') === '1') return;
+      handleGuardedActivation(event, anchor);
+    },
+    true
+  );
 
-      var href = anchor.href;
-      if (!href || href.indexOf('http') !== 0) return;
-
-      try {
-        var destUrl = new URL(href);
-        if (destUrl.origin === window.location.origin) return;
-      } catch (e) {
-        return;
-      }
-
-      // Intercept external link clicks BEFORE browser connects to 3rd parties
-      event.preventDefault();
-      event.stopPropagation();
-      event.stopImmediatePropagation();
-
-      var result = window.TryFirstLinkGuard.inspectUrl(href);
-      if (result.verdict === 'danger' || result.verdict === 'caution') {
-        recordBlockedEvent(href, result);
-      }
-      showPreSiteVerificationModal(href, result, anchor);
+  document.addEventListener(
+    'auxclick',
+    function (event) {
+      if (event.button !== 1) return;
+      var target = event.target;
+      if (!target || typeof target.closest !== 'function') return;
+      var anchor = target.closest('a[href]');
+      if (!anchor) return;
+      handleGuardedActivation(event, anchor);
     },
     true
   );

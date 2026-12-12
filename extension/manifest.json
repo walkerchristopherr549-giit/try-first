@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "TryFirst Link Guard by G2T",
-  "version": "1.2.0",
-  "description": "Runs pre-site security verification before 3rd-party websites load, tracks hosted fake job/recruitment scams against official company websites, and shows verified phone numbers and emails.",
-  "permissions": ["storage", "activeTab", "tabs", "webNavigation"],
+  "version": "2.0.0",
+  "description": "Checks a link's address locally, warns before you continue, tracks hosted fake job/recruitment scams against official company websites, and shows verified phone numbers and emails.",
+  "permissions": ["storage", "tabs", "webNavigation"],
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -24,7 +24,7 @@
   "content_scripts": [
     {
       "matches": ["http://*/*", "https://*/*"],
-      "js": ["rules.js", "content.js"],
+      "js": ["config.js", "guard-core.js", "rules.js", "content.js"],
       "run_at": "document_start"
     }
   ],
@@ -34,6 +34,7 @@
         "icons/icon48.png",
         "icons/icon128.png",
         "config.js",
+        "guard-core.js",
         "verify.html",
         "verify.css",
         "verify.js"

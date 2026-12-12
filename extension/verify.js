@@ -2,7 +2,11 @@
   'use strict';
 
   var params = new URLSearchParams(window.location.search);
-  var targetUrl = params.get('target') || '';
+  var rawTarget = params.get('target') || '';
+  var CORE = window.TryFirstGuardCore;
+  var targetUrl = CORE ? CORE.normalizeNavigationUrl(rawTarget) : rawTarget;
+  var API_BASE =
+    (window.TRYFIRST_CONFIG && window.TRYFIRST_CONFIG.apiBase) || '';
 
   var headingEl = document.getElementById('gate-heading');
   var subtitleEl = document.getElementById('gate-subtitle');
@@ -26,10 +30,47 @@
   var goBackBtn = document.getElementById('btn-go-back');
   var openRealBtn = document.getElementById('btn-open-real');
   var proceedBtn = document.getElementById('btn-proceed');
+  var safeHomeBtn = document.getElementById('btn-safe-home');
+
+  function configureSafeHome() {
+    if (!safeHomeBtn) return;
+    if (API_BASE && /^https?:\/\//i.test(API_BASE)) {
+      safeHomeBtn.href = API_BASE.replace(/\/+$/, '') + '/check';
+      safeHomeBtn.classList.remove('hidden');
+    } else {
+      safeHomeBtn.classList.add('hidden');
+    }
+  }
+
+  function goBackSafely() {
+    if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
+      chrome.runtime.sendMessage({ type: 'GO_BACK_SAFELY' }, function () {
+        void chrome.runtime.lastError;
+      });
+      return;
+    }
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      window.location.replace('about:blank');
+    }
+  }
 
   if (!targetUrl || !window.TryFirstLinkGuard) {
-    headingEl.textContent = 'No destination link to verify';
-    detailEl.textContent = 'Open a link in your browser to trigger pre-site security verification.';
+    headingEl.textContent = 'This link could not be checked';
+    subtitleEl.textContent =
+      'The destination was missing or malformed. Close this page and open the original link again.';
+    bannerEl.className = 'verdict-banner warn';
+    pillEl.textContent = 'NO VALID LINK';
+    hostEl.textContent = '';
+    detailEl.textContent = 'TryFirst did not open any website.';
+    checksEl.innerHTML = '';
+    compareEl.classList.add('hidden');
+    companyCardEl.classList.add('hidden');
+    proceedBtn.classList.add('hidden');
+    openRealBtn.classList.add('hidden');
+    configureSafeHome();
+    goBackBtn.addEventListener('click', goBackSafely);
     return;
   }
 
@@ -38,24 +79,27 @@
     ? result.matchedOfficial.careersUrl || result.matchedOfficial.officialUrl
     : result.suggestedRealLink;
   var buttonsWired = false;
+  var currentVerdict = result.verdict;
 
   function approveAndNavigate(urlToOpen, verdict) {
+    var normalized = CORE ? CORE.normalizeNavigationUrl(urlToOpen) : urlToOpen;
+    if (!normalized) return;
     var navigateNow = function () {
-      window.location.replace(urlToOpen);
+      window.location.replace(normalized);
     };
 
-    if (typeof chrome !== 'undefined' && chrome.tabs && chrome.runtime && chrome.runtime.sendMessage) {
-      chrome.tabs.getCurrent(function (tab) {
-        chrome.runtime.sendMessage(
-          {
-            type: 'APPROVE_NAVIGATION',
-            tabId: tab && tab.id,
-            url: urlToOpen,
-            verdict: verdict,
-          },
-          navigateNow
-        );
-      });
+    if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
+      chrome.runtime.sendMessage(
+        {
+          type: 'APPROVE_NAVIGATION',
+          url: normalized,
+          verdict: verdict,
+        },
+        function (response) {
+          if (chrome.runtime.lastError || !response || !response.ok) return;
+          navigateNow();
+        }
+      );
     } else {
       navigateNow();
     }
@@ -163,6 +207,7 @@
 
   function renderResult(remote) {
     var effectiveVerdict = (remote && remote.localVerdict) || result.verdict;
+    currentVerdict = effectiveVerdict;
     var isSafe = effectiveVerdict === 'safe';
     var isDanger = effectiveVerdict === 'danger';
 
@@ -172,32 +217,29 @@
     if (isSafe) {
       headingEl.textContent = 'Safe to proceed';
       subtitleEl.textContent =
-        'TryFirst completed security verification before any 3rd-party websites or trackers loaded.';
+        'This address matches the reviewed directory. TryFirst checked the address text only; page contents were not inspected.';
       pillEl.textContent = 'SAFE TO PROCEED';
       detailEl.textContent = result.proceedMessage + ' ' + result.summary;
     } else if (isDanger) {
       headingEl.textContent = 'Not safe to proceed';
       subtitleEl.textContent =
-        'TryFirst stopped this destination before any 3rd-party page, verification script, or scam form could load.';
+        'This address does not match the expected destination. Do not pay or enter your password.';
       pillEl.textContent = 'BLOCKED · NOT SAFE';
       detailEl.textContent = result.proceedMessage + ' ' + result.summary;
 
-      if (!buttonsWired && typeof chrome !== 'undefined' && chrome.tabs && chrome.runtime) {
-        chrome.tabs.getCurrent(function (tab) {
-          chrome.runtime.sendMessage({
-            type: 'LINK_BLOCKED',
-            tabId: tab && tab.id,
-            url: targetUrl,
-            verdict: effectiveVerdict,
-            headline: result.headline,
-            realLink: officialNavigateTarget,
-          });
+      if (!buttonsWired && typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
+        chrome.runtime.sendMessage({
+          type: 'LINK_BLOCKED',
+          url: targetUrl,
+          verdict: effectiveVerdict,
+          headline: result.headline,
+          realLink: officialNavigateTarget,
         });
       }
     } else {
-      headingEl.textContent = 'Verify domain before proceeding';
+      headingEl.textContent = 'We could not confirm this link';
       subtitleEl.textContent =
-        'TryFirst paused navigation before 3rd-party scripts loaded so you can inspect the domain.';
+        'The address is not in the reviewed directory. Ask your teacher for a new link before sharing any details.';
       pillEl.textContent = 'CAUTION · VERIFY';
       detailEl.textContent = result.proceedMessage;
     }
@@ -253,14 +295,18 @@
       proceedBtn.className = 'btn btn-safe';
       proceedBtn.textContent = 'Safe — Proceed to Site';
       proceedBtn.classList.remove('hidden');
+    } else if (isDanger) {
+      proceedBtn.classList.add('hidden');
     } else {
       proceedBtn.className = 'btn btn-muted';
-      proceedBtn.textContent = 'Proceed anyway (Not recommended)';
+      proceedBtn.textContent = 'Continue anyway (not recommended)';
       proceedBtn.classList.remove('hidden');
     }
 
-    if (!isSafe && (result.matchedOfficial || (remote && remote.officialWebsite))) {
+    if (!isSafe && !isDanger && (result.matchedOfficial || (remote && remote.officialWebsite))) {
       openRealBtn.classList.remove('hidden');
+    } else {
+      openRealBtn.classList.add('hidden');
     }
 
     if (!buttonsWired) {
@@ -269,22 +315,15 @@
         approveAndNavigate(officialNavigateTarget, 'safe');
       });
       proceedBtn.addEventListener('click', function () {
-        approveAndNavigate(targetUrl, effectiveVerdict);
+        approveAndNavigate(targetUrl, currentVerdict);
       });
+      headingEl.setAttribute('tabindex', '-1');
+      headingEl.focus();
     }
   }
 
-  goBackBtn.addEventListener('click', function () {
-    if (window.history.length > 2) {
-      window.history.go(-2);
-    } else if (window.history.length > 1) {
-      window.history.back();
-    } else if (typeof chrome !== 'undefined' && chrome.tabs) {
-      chrome.tabs.getCurrent(function (tab) {
-        if (tab && tab.id) chrome.tabs.remove(tab.id);
-      });
-    }
-  });
+  configureSafeHome();
+  goBackBtn.addEventListener('click', goBackSafely);
 
   setTimeout(function () {
     renderResult(
@@ -309,5 +348,5 @@
         }
       );
     }
-  }, 260);
+  }, 200);
 })();

@@ -14,6 +14,9 @@ export type AppRoute =
   | { name: 'demo' }
   | { name: 'translate' }
   | { name: 'extension' }
+  | { name: 'check'; notice?: string }
+  | { name: 'admin' }
+  | { name: 'protected-link'; linkId: string; notice?: string }
   | { name: 'verify'; url?: string; text?: string; title?: string; company?: string };
 
 interface AppShellProps {
@@ -39,6 +42,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   const navItems = [
     { label: 'Home', path: '/', active: route.name === 'home' },
     { label: 'Link Guard', path: '/extension', active: route.name === 'extension' || route.name === 'verify' },
+    { label: 'Check a Link', path: '/check', active: route.name === 'check' },
     { label: 'Passport', path: '/passport', active: route.name === 'passport' },
     { label: 'Packs', path: '/packs', active: route.name === 'packs' },
     { label: 'Translate', path: '/translate', active: route.name === 'translate' },
@@ -153,6 +157,20 @@ export const AppShell: React.FC<AppShellProps> = ({
                 className="font-semibold text-[#00687C] hover:underline cursor-pointer"
               >
                 Link Guard Plug-in
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/check')}
+                className="font-semibold text-[#00687C] hover:underline cursor-pointer"
+              >
+                Check a Link
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/admin')}
+                className="font-semibold text-[#42527A] hover:text-[#0D1B3E] hover:underline cursor-pointer"
+              >
+                School Dashboard
               </button>
               <button
                 type="button"

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TryFirst Link Guard · Safe landing</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #0d1b3e;
+        color: #f8fafc;
+      }
+      main {
+        max-width: 460px;
+        background: #162a5c;
+        border: 1px solid #2b3f73;
+        border-radius: 20px;
+        padding: 24px;
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 24px;
+      }
+      p {
+        margin: 0 0 14px;
+        color: #cbd5e1;
+        line-height: 1.5;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        padding: 10px 16px;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid #3b4f82;
+        background: #1652f0;
+        color: #fff;
+        font-family: inherit;
+      }
+      .btn.secondary {
+        background: transparent;
+        color: #f8fafc;
+      }
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>You are safe</h1>
+      <p>
+        This tab was opened by TryFirst Link Guard. No website was opened from the link that was
+        being checked.
+      </p>
+      <p>
+        Return to the message or page where you found the link, then open the original protected
+        link or paste it into the TryFirst checker.
+      </p>
+      <div class="actions">
+        <a id="safe-home" class="btn hidden" href="#">Open TryFirst link checker</a>
+        <button id="close-tab" class="btn secondary" type="button">Close this tab</button>
+      </div>
+    </main>
+    <script src="config.js"></script>
+    <script src="landing.js"></script>
+  </body>
+</html>

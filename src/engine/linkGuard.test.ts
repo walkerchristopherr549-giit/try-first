@@ -139,7 +139,12 @@ test('MV3 browser extension manifest, config.js, rules.js contacts, icons, and Z
   assert.equal(manifest.manifest_version, 3);
   assert.ok(manifest.permissions.includes('webNavigation'));
   assert.ok(manifest.permissions.includes('tabs'));
-  assert.deepEqual(manifest.content_scripts[0].js, ['rules.js', 'content.js']);
+  assert.deepEqual(manifest.content_scripts[0].js, [
+    'config.js',
+    'guard-core.js',
+    'rules.js',
+    'content.js',
+  ]);
   assert.ok(manifest.web_accessible_resources[0].resources.includes('verify.html'));
   assert.ok(manifest.web_accessible_resources[0].resources.includes('config.js'));
   assert.ok(fs.existsSync(path.join(extDir, 'verify.html')));
