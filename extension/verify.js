@@ -1,0 +1,313 @@
+(function () {
+  'use strict';
+
+  var params = new URLSearchParams(window.location.search);
+  var targetUrl = params.get('target') || '';
+
+  var headingEl = document.getElementById('gate-heading');
+  var subtitleEl = document.getElementById('gate-subtitle');
+  var bannerEl = document.getElementById('verdict-banner');
+  var pillEl = document.getElementById('verdict-pill');
+  var hostEl = document.getElementById('verdict-host');
+  var detailEl = document.getElementById('verdict-detail');
+  var checksEl = document.getElementById('checks-list');
+  var compareEl = document.getElementById('compare-grid');
+  var tappedBoxEl = document.getElementById('tapped-box');
+  var tappedUrlEl = document.getElementById('tapped-url');
+  var realLabelEl = document.getElementById('real-label');
+  var realUrlEl = document.getElementById('real-url');
+  var officialNoteEl = document.getElementById('official-note');
+  var companyCardEl = document.getElementById('company-card');
+  var companyTitleEl = document.getElementById('company-title');
+  var companyStatusEl = document.getElementById('company-status');
+  var companySummaryEl = document.getElementById('company-summary');
+  var companyContactsEl = document.getElementById('company-contacts');
+  var companySourcesEl = document.getElementById('company-sources');
+  var goBackBtn = document.getElementById('btn-go-back');
+  var openRealBtn = document.getElementById('btn-open-real');
+  var proceedBtn = document.getElementById('btn-proceed');
+
+  if (!targetUrl || !window.TryFirstLinkGuard) {
+    headingEl.textContent = 'No destination link to verify';
+    detailEl.textContent = 'Open a link in your browser to trigger pre-site security verification.';
+    return;
+  }
+
+  var result = window.TryFirstLinkGuard.inspectUrl(targetUrl);
+  var officialNavigateTarget = result.matchedOfficial
+    ? result.matchedOfficial.careersUrl || result.matchedOfficial.officialUrl
+    : result.suggestedRealLink;
+  var buttonsWired = false;
+
+  function approveAndNavigate(urlToOpen, verdict) {
+    var navigateNow = function () {
+      window.location.replace(urlToOpen);
+    };
+
+    if (typeof chrome !== 'undefined' && chrome.tabs && chrome.runtime && chrome.runtime.sendMessage) {
+      chrome.tabs.getCurrent(function (tab) {
+        chrome.runtime.sendMessage(
+          {
+            type: 'APPROVE_NAVIGATION',
+            tabId: tab && tab.id,
+            url: urlToOpen,
+            verdict: verdict,
+          },
+          navigateNow
+        );
+      });
+    } else {
+      navigateNow();
+    }
+  }
+
+  function appendContactRow(label, items, prefix) {
+    if (!items || !items.length) return;
+    var row = document.createElement('div');
+    row.className = 'contact-row';
+    var lbl = document.createElement('span');
+    lbl.className = 'contact-label';
+    lbl.textContent = label + ':';
+    row.appendChild(lbl);
+
+    items.forEach(function (val) {
+      var a = document.createElement('a');
+      a.className = 'contact-link';
+      a.textContent = val;
+      if (prefix === 'tel:') {
+        a.href = 'tel:' + val.replace(/\s+/g, '');
+      } else if (prefix === 'mailto:') {
+        a.href = 'mailto:' + val;
+      } else {
+        a.href = val;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+      }
+      row.appendChild(a);
+    });
+    companyContactsEl.appendChild(row);
+  }
+
+  function renderCompanyContacts(remote) {
+    var companyName =
+      (remote && remote.companyName) ||
+      (result.matchedOfficial && result.matchedOfficial.organization) ||
+      result.detectedCompanyHint;
+    var website =
+      (remote && (remote.careersUrl || remote.officialWebsite)) ||
+      (result.matchedOfficial &&
+        (result.matchedOfficial.careersUrl || result.matchedOfficial.officialUrl)) ||
+      '';
+    var phones =
+      remote && Array.isArray(remote.phones) && remote.phones.length
+        ? remote.phones
+        : result.matchedOfficial && result.matchedOfficial.contacts
+          ? result.matchedOfficial.contacts.phones
+          : [];
+    var emails =
+      remote && Array.isArray(remote.emails) && remote.emails.length
+        ? remote.emails
+        : result.matchedOfficial && result.matchedOfficial.contacts
+          ? result.matchedOfficial.contacts.emails
+          : [];
+
+    if (!companyName && !website && phones.length === 0 && emails.length === 0) {
+      companyCardEl.classList.add('hidden');
+      return;
+    }
+
+    companyCardEl.classList.remove('hidden');
+    companyTitleEl.textContent = companyName
+      ? companyName + ' · Official Contacts'
+      : 'Verified Official Contacts';
+    companyStatusEl.textContent =
+      remote && remote.liveStatus === 'verified'
+        ? 'Live Website Checked'
+        : remote && remote.liveStatus === 'checking'
+          ? 'Checking Live Site...'
+          : 'Registry Match';
+    companySummaryEl.textContent =
+      (remote && remote.liveMessage) ||
+      (result.matchedOfficial && result.matchedOfficial.notes) ||
+      'Contact the official company directly using their verified phone number or email before sharing documents.';
+
+    companyContactsEl.innerHTML = '';
+    if (website) appendContactRow('Official Site', [website], 'url');
+    appendContactRow('Official Phone', phones, 'tel:');
+    appendContactRow('Official Email', emails, 'mailto:');
+
+    if (phones.length === 0 && emails.length === 0) {
+      var fallback = document.createElement('p');
+      fallback.className = 'company-summary';
+      fallback.textContent = 'No public phone or email returned yet — verify directly via the official website above.';
+      companyContactsEl.appendChild(fallback);
+    }
+
+    companySourcesEl.innerHTML = '';
+    var sources = (remote && remote.sources) || [];
+    if (sources.length > 0) {
+      companySourcesEl.classList.remove('hidden');
+      sources.forEach(function (src) {
+        var link = document.createElement('a');
+        link.className = 'source-link';
+        link.href = src.uri;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Source: ' + (src.title || src.uri);
+        companySourcesEl.appendChild(link);
+      });
+    } else {
+      companySourcesEl.classList.add('hidden');
+    }
+  }
+
+  function renderResult(remote) {
+    var effectiveVerdict = (remote && remote.localVerdict) || result.verdict;
+    var isSafe = effectiveVerdict === 'safe';
+    var isDanger = effectiveVerdict === 'danger';
+
+    bannerEl.className = 'verdict-banner ' + (isSafe ? 'safe' : isDanger ? 'danger' : 'warn');
+    hostEl.textContent = result.anatomy.tapped.scheme + result.anatomy.tapped.host;
+
+    if (isSafe) {
+      headingEl.textContent = 'Safe to proceed';
+      subtitleEl.textContent =
+        'TryFirst completed security verification before any 3rd-party websites or trackers loaded.';
+      pillEl.textContent = 'SAFE TO PROCEED';
+      detailEl.textContent = result.proceedMessage + ' ' + result.summary;
+    } else if (isDanger) {
+      headingEl.textContent = 'Not safe to proceed';
+      subtitleEl.textContent =
+        'TryFirst stopped this destination before any 3rd-party page, verification script, or scam form could load.';
+      pillEl.textContent = 'BLOCKED · NOT SAFE';
+      detailEl.textContent = result.proceedMessage + ' ' + result.summary;
+
+      if (!buttonsWired && typeof chrome !== 'undefined' && chrome.tabs && chrome.runtime) {
+        chrome.tabs.getCurrent(function (tab) {
+          chrome.runtime.sendMessage({
+            type: 'LINK_BLOCKED',
+            tabId: tab && tab.id,
+            url: targetUrl,
+            verdict: effectiveVerdict,
+            headline: result.headline,
+            realLink: officialNavigateTarget,
+          });
+        });
+      }
+    } else {
+      headingEl.textContent = 'Verify domain before proceeding';
+      subtitleEl.textContent =
+        'TryFirst paused navigation before 3rd-party scripts loaded so you can inspect the domain.';
+      pillEl.textContent = 'CAUTION · VERIFY';
+      detailEl.textContent = result.proceedMessage;
+    }
+
+    checksEl.innerHTML = '';
+    (result.checks || []).forEach(function (chk) {
+      var li = document.createElement('li');
+      li.className = 'check-item ' + chk.status;
+
+      var pill = document.createElement('span');
+      pill.className = 'check-pill';
+      pill.textContent = chk.status === 'pass' ? 'PASS' : chk.status === 'warn' ? 'WARN' : 'FAIL';
+
+      var body = document.createElement('div');
+      var title = document.createElement('p');
+      title.className = 'check-title';
+      title.textContent = chk.label;
+      var desc = document.createElement('p');
+      desc.className = 'check-desc';
+      desc.textContent = chk.detail;
+
+      body.appendChild(title);
+      body.appendChild(desc);
+      li.appendChild(pill);
+      li.appendChild(body);
+      checksEl.appendChild(li);
+    });
+
+    compareEl.classList.remove('hidden');
+    if (!isSafe) {
+      tappedBoxEl.classList.remove('hidden');
+      tappedUrlEl.textContent = targetUrl;
+      realLabelEl.textContent = 'How the Real Official Link Should Look';
+    } else {
+      tappedBoxEl.classList.add('hidden');
+      realLabelEl.textContent = 'Verified Destination URL';
+    }
+
+    var bestRealUrl =
+      (remote && (remote.careersUrl || remote.officialWebsite)) ||
+      (isSafe ? result.normalizedUrl : result.suggestedRealLink);
+    officialNavigateTarget = bestRealUrl;
+    realUrlEl.textContent = bestRealUrl;
+
+    if (result.matchedOfficial && result.matchedOfficial.notes) {
+      officialNoteEl.textContent = result.matchedOfficial.notes;
+      officialNoteEl.classList.remove('hidden');
+    }
+
+    renderCompanyContacts(remote);
+
+    if (isSafe) {
+      proceedBtn.className = 'btn btn-safe';
+      proceedBtn.textContent = 'Safe — Proceed to Site';
+      proceedBtn.classList.remove('hidden');
+    } else {
+      proceedBtn.className = 'btn btn-muted';
+      proceedBtn.textContent = 'Proceed anyway (Not recommended)';
+      proceedBtn.classList.remove('hidden');
+    }
+
+    if (!isSafe && (result.matchedOfficial || (remote && remote.officialWebsite))) {
+      openRealBtn.classList.remove('hidden');
+    }
+
+    if (!buttonsWired) {
+      buttonsWired = true;
+      openRealBtn.addEventListener('click', function () {
+        approveAndNavigate(officialNavigateTarget, 'safe');
+      });
+      proceedBtn.addEventListener('click', function () {
+        approveAndNavigate(targetUrl, effectiveVerdict);
+      });
+    }
+  }
+
+  goBackBtn.addEventListener('click', function () {
+    if (window.history.length > 2) {
+      window.history.go(-2);
+    } else if (window.history.length > 1) {
+      window.history.back();
+    } else if (typeof chrome !== 'undefined' && chrome.tabs) {
+      chrome.tabs.getCurrent(function (tab) {
+        if (tab && tab.id) chrome.tabs.remove(tab.id);
+      });
+    }
+  });
+
+  setTimeout(function () {
+    renderResult(
+      result.detectedCompanyHint
+        ? { liveStatus: 'checking', liveMessage: 'Checking official company website and contacts...' }
+        : null
+    );
+
+    if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
+      chrome.runtime.sendMessage(
+        {
+          type: 'VERIFY_COMPANY_REMOTE',
+          url: targetUrl,
+          companyHint: result.detectedCompanyHint || '',
+        },
+        function (resp) {
+          if (chrome.runtime.lastError || !resp || !resp.data) {
+            renderResult(null);
+            return;
+          }
+          renderResult(resp.data);
+        }
+      );
+    }
+  }, 260);
+})();

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="TryFirst by G2T logo">
+  <rect width="512" height="512" rx="112" fill="#0D1B3E" />
+  <rect x="36" y="36" width="440" height="440" rx="88" fill="#1652F0" />
+  <path d="M144 164h224v46H279v162h-46V210h-89v-46z" fill="#FFFFFF" />
+  <circle cx="356" cy="336" r="38" fill="#00D4E8" />
+  <path d="M338 336l12 12 24-24" fill="none" stroke="#0D1B3E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="144" y="128" width="74" height="14" rx="7" fill="#FF3B9A" />
+</svg>

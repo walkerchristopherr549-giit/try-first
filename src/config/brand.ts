@@ -1,0 +1,23 @@
+export const BRAND_CONFIG = {
+  productName: 'TryFirst',
+  endorsement: 'by G2T · GiiT Girls in Tech',
+  promise: 'Practise here. Go online with confidence.',
+  institution: 'Genius Institute of Information Technology (GiiT)',
+  eventContext: 'Garage48 Empowering Women Uganda · Dec 2026',
+  logoAssetUrl: '/assets/aistudio/logo_enhanced_35f4756c.png' as string | null,
+  colors: {
+    canvas: '#F6F8FC',
+    surface: '#FFFFFF',
+    border: '#DCE4F2',
+    navyText: '#0D1B3E',
+    mutedText: '#42527A',
+    electricBlue: '#1652F0',
+    electricBlueHover: '#0F3EC2',
+    cyan: '#00A8C6',
+    cyanInk: '#00687C',
+    pink: '#E61E78',
+    pinkInk: '#9E0B4E',
+    successInk: '#065F46',
+    successSurface: '#ECFDF5',
+  },
+} as const;

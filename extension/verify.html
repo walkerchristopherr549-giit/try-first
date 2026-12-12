@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TryFirst Link Guard · Pre-Site Security Verification</title>
+    <link rel="stylesheet" href="verify.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="gate-card" aria-live="polite">
+        <header class="gate-header">
+          <img
+            src="icons/icon128.png"
+            alt="TryFirst logo"
+            class="brand-logo"
+            width="44"
+            height="44"
+          />
+          <div>
+            <p class="eyebrow">TryFirst Link Guard by G2T · Pre-Site Verification</p>
+            <h1 id="gate-heading" class="heading">Performing security verification...</h1>
+            <p id="gate-subtitle" class="subtitle">
+              Inspecting destination locally before any 3rd-party websites, scripts, or verification gates load.
+            </p>
+          </div>
+        </header>
+
+        <div id="verdict-banner" class="verdict-banner checking">
+          <div class="verdict-row">
+            <span id="verdict-pill" class="verdict-badge">Checking Link</span>
+            <span id="verdict-host" class="verdict-host"></span>
+          </div>
+          <p id="verdict-detail" class="verdict-detail">
+            Verifying HTTPS encryption, domain spoofing, hidden redirects, and scam fee-trap signals...
+          </p>
+        </div>
+
+        <ul id="checks-list" class="checks-list"></ul>
+
+        <div id="compare-grid" class="compare-grid hidden">
+          <div id="tapped-box" class="url-box danger hidden">
+            <p class="url-label">Tapped Destination (Stopped Before 3rd Parties Load)</p>
+            <p id="tapped-url" class="url-mono"></p>
+          </div>
+          <div class="url-box safe">
+            <p id="real-label" class="url-label">How the Real Official Link Should Look</p>
+            <p id="real-url" class="url-mono"></p>
+            <p id="official-note" class="official-note hidden"></p>
+          </div>
+        </div>
+
+        <section id="company-card" class="company-card hidden">
+          <div class="company-head">
+            <p id="company-title" class="company-title">Verified Organization &amp; Contacts</p>
+            <span id="company-status" class="company-status">Checking...</span>
+          </div>
+          <p id="company-summary" class="company-summary"></p>
+          <div id="company-contacts" class="company-contacts"></div>
+          <div id="company-sources" class="company-sources hidden"></div>
+        </section>
+
+        <div id="actions-bar" class="actions-bar">
+          <button id="btn-go-back" type="button" class="btn btn-secondary">
+            Go Back Safely
+          </button>
+          <button id="btn-open-real" type="button" class="btn btn-safe hidden">
+            Open Real Official Site
+          </button>
+          <button id="btn-proceed" type="button" class="btn btn-primary hidden">
+            Proceed to Site
+          </button>
+        </div>
+
+        <footer class="gate-footer">
+          <span>Verified by TryFirst Link Guard before 3rd-party connections</span>
+          <span>Real official site &amp; contacts check</span>
+        </footer>
+      </section>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="rules.js"></script>
+    <script src="verify.js"></script>
+  </body>
+</html>

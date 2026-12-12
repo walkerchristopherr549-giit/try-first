@@ -1,0 +1,23 @@
+{
+  "version": "1.0.0",
+  "name": "TryFirst V1 Complete Six-Case Practice Pack",
+  "caseIds": [
+    "internship-a",
+    "internship-b",
+    "assignment-a",
+    "assignment-b",
+    "payment-a",
+    "payment-b"
+  ],
+  "assets": [
+    "/",
+    "/index.html",
+    "/packs/v1.0.0/manifest.json",
+    "/packs/v1.0.0/scenarios.json",
+    "/favicon.png",
+    "/pwa-192x192.png",
+    "/pwa-512x512.png",
+    "/apple-touch-icon.png",
+    "/tryfirst-link-guard-extension.zip"
+  ]
+}

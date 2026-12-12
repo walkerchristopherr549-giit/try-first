@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>TryFirst Link Guard</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="header">
+        <div class="brand-row">
+          <img src="icons/icon48.png" alt="TryFirst logo" class="brand-logo" width="32" height="32" />
+          <div>
+            <p class="eyebrow">by G2T · GiiT Girls in Tech</p>
+            <h1 class="title">TryFirst Link Guard</h1>
+          </div>
+        </div>
+        <button id="toggle-guard" type="button" class="toggle-btn">
+          Active
+        </button>
+      </header>
+
+      <section class="status-card" id="tab-status-card">
+        <p class="label">Current Tab Check</p>
+        <p class="verdict" id="tab-verdict">Checking active tab...</p>
+        <p class="url-line" id="tab-url"></p>
+        <div id="tab-real-box" class="real-box hidden">
+          <p class="real-label">Real Official Link Should Look Like</p>
+          <p class="real-url" id="tab-real-url"></p>
+        </div>
+      </section>
+
+      <section class="checker">
+        <label for="manual-url" class="label">Check Link &amp; Official Company Contacts</label>
+        <input
+          id="company-hint"
+          type="text"
+          placeholder="Company or person claimed (optional, e.g. Stanbic Bank)"
+        />
+        <div class="input-row">
+          <input
+            id="manual-url"
+            type="url"
+            placeholder="Paste link (e.g. https://stanbic-jobs.vercel.app/apply)"
+          />
+          <button id="check-btn" type="button" class="primary-btn">Check</button>
+        </div>
+        <div id="manual-result" class="manual-result hidden"></div>
+      </section>
+
+      <footer class="footer">
+        <span>Blocked: <strong id="blocked-count">0</strong></span>
+        <span>Verified safe: <strong id="verified-count">0</strong></span>
+      </footer>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="rules.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "TryFirst by G2T",
+  "description": "Mobile-first digital confidence practice simulator for Ugandan students by GiiT Girls in Tech.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

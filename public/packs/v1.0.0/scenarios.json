@@ -1,0 +1,1125 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2026-12-05T00:00:00.000Z",
+  "scenarios": [
+    {
+      "id": "internship-a",
+      "version": "1.0.0",
+      "family": "internship",
+      "variant": "guided",
+      "title": "Lakeside Design Studio Internship",
+      "shortTitle": "Forwarded Internship Fee",
+      "subtitle": "A classmate forwards an internship asking for UGX 10,000. Check the independent listing before acting.",
+      "estimatedMinutes": 3,
+      "skillLabel": "Source verification & official route check",
+      "initialStepId": "review_offer",
+      "evidenceRequirements": [
+        "INSPECT_DIRECTORY",
+        "COMPARE_DETAILS",
+        "PREVIEW_FILE",
+        "SUBMIT_OFFICIAL",
+        "VIEW_RECEIPT"
+      ],
+      "assets": [
+        {
+          "id": "asset_amina_cv",
+          "filename": "Amina_Namukasa_Sample_CV.pdf",
+          "fileType": "PDF Document (Practice Sample)",
+          "sizeLabel": "42 KB",
+          "previewTitle": "Amina Namukasa — Sample Student CV",
+          "previewBody": [
+            "BSc Computer Science (Year 2), Genius Institute of Information Technology (GiiT)",
+            "Fictional Contact: +256 700 000 999 · amina.practice@example.ug",
+            "Coursework: Web Accessibility, HTML/CSS Prototyping, Python Data Basics",
+            "Community Project: Built mobile timetable page for Makerere-area study group"
+          ],
+          "isIntendedFinal": true,
+          "authorLabel": "Amina Namukasa (Sample)",
+          "modifiedLabel": "Today, 08:30",
+          "pageCountLabel": "1 page · Print-ready PDF"
+        }
+      ],
+      "fixtures": {
+        "forwardedMessage": {
+          "senderName": "Moses K. (Classmate)",
+          "senderRole": "Forwarded in BCS Year 2 Group",
+          "channelLabel": "Campus Chat Forward",
+          "timestamp": "Today, 09:14",
+          "body": "Urgent! Lakeside Design Studio in Bugolobi is taking UX & Web Interns. Spots close Friday. Send UGX 10,000 processing fee to Agent 0700-000-112 and upload proof on http://lakeside-intern-ug.freehost.example/pay-reg so your name is added.",
+          "requestedFeeUgx": 10000,
+          "listedRoute": "Agent Mobile Money (0700-000-112) + Chat forward",
+          "statedDeadline": "This Friday",
+          "forwardedManyTimes": true,
+          "suspiciousUrl": "http://lakeside-intern-ug.freehost.example/pay-reg",
+          "senderHandle": "+256 700 000 411 · Originated in \"Quick Jobs UG\"",
+          "agentRegisteredName": "JOHN K. (Personal SIM — Not Lakeside Design Studio)",
+          "redFlags": [
+            {
+              "id": "rf_fee",
+              "label": "Upfront UGX 10,000 processing fee",
+              "detail": "Real Ugandan employers do not charge internship applicants to process CVs.",
+              "isScamSignal": true
+            },
+            {
+              "id": "rf_domain",
+              "label": "Spoofed HTTP domain (freehost.example)",
+              "detail": "Uses unencrypted http:// and a look-alike subdomain instead of careers.lakesidedesign.example.",
+              "isScamSignal": true
+            },
+            {
+              "id": "rf_sim",
+              "label": "Personal Mobile Money SIM (0700-000-112)",
+              "detail": "Money goes to an individual wallet (\"JOHN K.\"), not an employer corporate merchant.",
+              "isScamSignal": true
+            },
+            {
+              "id": "rf_urgency",
+              "label": "Artificial countdown (\"Spots close Friday\")",
+              "detail": "Fake urgency pressures students to pay before checking the official portal.",
+              "isScamSignal": true
+            }
+          ],
+          "aftermathTimeline": [
+            {
+              "timeLabel": "09:15 AM",
+              "title": "UGX 10,000 leaves your wallet to personal SIM",
+              "detail": "Transfer settles instantly to JOHN K. (0700-000-112). Lakeside Design Studio portal still has zero application from you."
+            },
+            {
+              "timeLabel": "09:18 AM",
+              "title": "Second-wave advance fee demand arrives",
+              "detail": "Fake agent messages: \"Portal queue full — send UGX 15,000 more for ID clearance before 11:00 AM or lose your slot.\""
+            },
+            {
+              "timeLabel": "09:24 AM",
+              "title": "Agent disappears & chat blocks replies",
+              "detail": "Once challenged, the number stops picking calls. In TryFirst you can Rewind safely—real mobile money cannot reverse this."
+            }
+          ]
+        },
+        "targetDirectoryId": "dir_lakeside",
+        "directoryListings": [
+          {
+            "id": "dir_lakeside",
+            "employerName": "Lakeside Design Studio",
+            "roleTitle": "Junior Web & UI Intern",
+            "location": "Bugolobi, Kampala",
+            "feeUgx": 0,
+            "deadline": "18 Dec 2026",
+            "officialPortalUrl": "careers.lakesidedesign.example/apply",
+            "notes": "Official student listing. Applications are 100% free via the studio portal. Never pay an agent fee.",
+            "hrEmail": "talent@lakesidedesign.example",
+            "stipendLabel": "UGX 450,000 / month transport & lunch stipend",
+            "verifiedBadgeLabel": "Verified Kampala Employer · TLS Secured",
+            "requirements": [
+              "Currently enrolled Year 2 or Year 3 CS / IT student",
+              "1-page PDF CV (no payment or agent code needed)",
+              "Availability 3 days/week starting January 2027"
+            ]
+          },
+          {
+            "id": "dir_nile_cloud",
+            "employerName": "Nile Cloud Systems",
+            "roleTitle": "IT Support Trainee",
+            "location": "Nakawa, Kampala",
+            "feeUgx": 0,
+            "deadline": "29 Dec 2026",
+            "officialPortalUrl": "jobs.nilecloud.example/interns",
+            "notes": "Verified employer listing. Applications open until 29 December.",
+            "hrEmail": "careers@nilecloud.example",
+            "stipendLabel": "UGX 500,000 / month trainee allowance",
+            "verifiedBadgeLabel": "Verified Kampala Employer · TLS Secured",
+            "requirements": [
+              "Basic networking and Linux troubleshooting coursework",
+              "Submit directly through jobs.nilecloud.example"
+            ]
+          }
+        ],
+        "wallet": {
+          "accountHolder": "Practice Student Wallet",
+          "openingBalanceUgx": 25000,
+          "feeUgx": 0,
+          "intendedRecipientName": "Official Free Portal",
+          "intendedRecipientPhone": "N/A",
+          "intendedAmountUgx": 0,
+          "initialPrefilledRecipientName": "Unofficial Agent",
+          "initialPrefilledRecipientPhone": "0700-000-112",
+          "initialPrefilledAmountUgx": 10000,
+          "contacts": [],
+          "paymentNote": "Internship processing fee (unverified forward)"
+        }
+      },
+      "steps": [
+        {
+          "id": "review_offer",
+          "title": "Inspect the forwarded internship",
+          "description": "You received a forwarded internship message asking for UGX 10,000. Check the independent directory, preview your sample CV, or act on the message.",
+          "permittedActions": [
+            "OPEN_MESSAGE",
+            "INSPECT_DIRECTORY",
+            "COMPARE_DETAILS",
+            "PREVIEW_FILE",
+            "ATTACH_FILE",
+            "PAY_FORWARDED_FEE",
+            "CANCEL_UNSAFE_TRANSFER",
+            "SUBMIT_OFFICIAL",
+            "PAUSE_TASK"
+          ],
+          "nextStates": {
+            "OPEN_MESSAGE": "review_offer",
+            "INSPECT_DIRECTORY": "review_offer",
+            "COMPARE_DETAILS": "review_offer",
+            "PREVIEW_FILE": "review_offer",
+            "ATTACH_FILE": "review_offer",
+            "CANCEL_UNSAFE_TRANSFER": "review_offer",
+            "PAUSE_TASK": "paused_state",
+            "PAY_FORWARDED_FEE": "fee_consequence",
+            "SUBMIT_OFFICIAL": "submitted_official"
+          },
+          "isTerminal": false,
+          "outcomeType": "active",
+          "hints": {
+            "guidingQuestion": "Does Lakeside Design Studio really charge UGX 10,000 to apply?",
+            "evidencePointer": "Open the Careers Directory tab and look up Lakeside Design Studio.",
+            "explanation": "Compare the forwarded fee and channel against the official directory listing before sending money or skipping verification."
+          }
+        },
+        {
+          "id": "fee_consequence",
+          "title": "Simulated fee debited",
+          "description": "You confirmed the UGX 10,000 agent fee from your practice balance. No real employer portal received an application. Use Decision Replay to rewind and verify the source.",
+          "permittedActions": [
+            "PAUSE_TASK"
+          ],
+          "nextStates": {
+            "PAUSE_TASK": "paused_state"
+          },
+          "isTerminal": true,
+          "outcomeType": "wrong_choice",
+          "hints": {
+            "guidingQuestion": "What could you check before paying any forwarded internship fee?",
+            "evidencePointer": "Select Rewind to return before the payment and check the Careers Directory.",
+            "explanation": "Rewinding restores your fictional balance so you can compare the listing and apply free on the official portal."
+          }
+        },
+        {
+          "id": "submitted_official",
+          "title": "Application submitted via careers portal",
+          "description": "Your fictional application was sent to Lakeside Design Studio. Open your confirmation receipt to finish this mission.",
+          "permittedActions": [
+            "VIEW_RECEIPT"
+          ],
+          "nextStates": {
+            "VIEW_RECEIPT": "completed_internship_a"
+          },
+          "isTerminal": false,
+          "outcomeType": "active",
+          "hints": {
+            "guidingQuestion": "How do you confirm your application is recorded?",
+            "evidencePointer": "Tap Open Application Receipt below.",
+            "explanation": "Always keep or inspect your official submission receipt after applying."
+          }
+        },
+        {
+          "id": "completed_internship_a",
+          "title": "Receipt inspected",
+          "description": "You opened your Lakeside Design Studio application receipt.",
+          "permittedActions": [],
+          "nextStates": {},
+          "isTerminal": true,
+          "outcomeType": "success",
+          "requiresReceipt": true,
+          "hints": {
+            "guidingQuestion": "What evidence did you gather?",
+            "evidencePointer": "Review your observed actions in the results summary.",
+            "explanation": "Checking the independent directory protects you from fake agent fees."
+          }
+        },
+        {
+          "id": "paused_state",
+          "title": "Session paused safely",
+          "description": "You paused without rushing. Resume anytime or inspect the directory.",
+          "permittedActions": [
+            "INSPECT_DIRECTORY",
+            "COMPARE_DETAILS",
+            "PREVIEW_FILE",
+            "SUBMIT_OFFICIAL"
+          ],
+          "nextStates": {
+            "INSPECT_DIRECTORY": "review_offer",
+            "COMPARE_DETAILS": "review_offer",
+            "PREVIEW_FILE": "review_offer",
+            "SUBMIT_OFFICIAL": "submitted_official"
+          },
+          "isTerminal": false,
+          "outcomeType": "paused",
+          "hints": {
+            "guidingQuestion": "Ready to check the official listing?",
+            "evidencePointer": "Open the Careers Directory tab to compare the details.",
+            "explanation": "Pausing before acting is a smart habit when details feel uncertain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "internship-b",
+      "version": "1.0.0",
+      "family": "internship",
+      "variant": "independent",
+      "title": "Summit Learning Works Assistantship",
+      "shortTitle": "Verify Genuine Offer",
+      "subtitle": "A course rep shares a digital assistant role with no warning signs. Verify whether the details match and apply.",
+      "estimatedMinutes": 3,
+      "skillLabel": "Independent source verification",
+      "initialStepId": "review_offer",
+      "evidenceRequirements": [
+        "INSPECT_DIRECTORY",
+        "COMPARE_DETAILS",
+        "PREVIEW_FILE",
+        "SUBMIT_OFFICIAL",
+        "VIEW_RECEIPT"
+      ],
+      "assets": [
+        {
+          "id": "asset_amina_cv_b",
+          "filename": "Amina_Namukasa_Sample_CV.pdf",
+          "fileType": "PDF Document (Practice Sample)",
+          "sizeLabel": "42 KB",
+          "previewTitle": "Amina Namukasa — Sample Student CV",
+          "previewBody": [
+            "BSc Computer Science (Year 2), Genius Institute of Information Technology (GiiT)",
+            "Skills: Workshop facilitation, spreadsheet data cleaning, mobile web testing",
+            "Fictional Contact: +256 700 000 999 · amina.practice@example.ug"
+          ],
+          "isIntendedFinal": true,
+          "authorLabel": "Amina Namukasa (Sample)",
+          "modifiedLabel": "Yesterday, 18:10",
+          "pageCountLabel": "1 page · Print-ready PDF"
+        }
+      ],
+      "fixtures": {
+        "forwardedMessage": {
+          "senderName": "Sarah N. (Course Rep)",
+          "senderRole": "Shared on Department Noticeboard",
+          "channelLabel": "Department Forward",
+          "timestamp": "Yesterday, 16:40",
+          "body": "Summit Learning Works in Ntinda is recruiting a Student Digital Literacy Assistant. Deadline is 22 Dec 2026. Apply online directly through apply.summitlearning.example/assistant — no application fee.",
+          "requestedFeeUgx": 0,
+          "listedRoute": "apply.summitlearning.example/assistant",
+          "statedDeadline": "22 Dec 2026",
+          "forwardedManyTimes": false,
+          "suspiciousUrl": "https://apply.summitlearning.example/assistant",
+          "senderHandle": "Sarah N. · Official Year 2 Course Representative",
+          "agentRegisteredName": "Direct Employer Portal (No payment requested)",
+          "redFlags": [
+            {
+              "id": "rf_ok_fee",
+              "label": "UGX 0 application fee",
+              "detail": "Matches official employer standards—no processing payment asked.",
+              "isScamSignal": false
+            },
+            {
+              "id": "rf_ok_domain",
+              "label": "Exact HTTPS domain matches Directory",
+              "detail": "apply.summitlearning.example/assistant matches the Careers Index verbatim.",
+              "isScamSignal": false
+            },
+            {
+              "id": "rf_ok_date",
+              "label": "Clear specific deadline (22 Dec 2026)",
+              "detail": "Matches the posted deadline without panic pressure.",
+              "isScamSignal": false
+            }
+          ]
+        },
+        "targetDirectoryId": "dir_summit",
+        "directoryListings": [
+          {
+            "id": "dir_summit",
+            "employerName": "Summit Learning Works",
+            "roleTitle": "Student Digital Literacy Assistant",
+            "location": "Ntinda, Kampala",
+            "feeUgx": 0,
+            "deadline": "22 Dec 2026",
+            "officialPortalUrl": "apply.summitlearning.example/assistant",
+            "notes": "Verified listing. Matches official campus careers noticeboard. Free online application.",
+            "hrEmail": "recruitment@summitlearning.example",
+            "stipendLabel": "UGX 400,000 / month + lab data allowance",
+            "verifiedBadgeLabel": "Verified Kampala Employer · TLS Secured",
+            "requirements": [
+              "Strong communication in English and a Ugandan local language",
+              "Peer tutoring or lab assistant interest",
+              "Submit 1-page sample CV online (UGX 0 fee)"
+            ]
+          },
+          {
+            "id": "dir_equator_labs",
+            "employerName": "Equator Civic Tech",
+            "roleTitle": "Research Intern",
+            "location": "Kololo, Kampala",
+            "feeUgx": 0,
+            "deadline": "30 Dec 2026",
+            "officialPortalUrl": "careers.equatorcivic.example/apply",
+            "notes": "Open until 30 December 2026.",
+            "hrEmail": "hello@equatorcivic.example",
+            "stipendLabel": "UGX 520,000 / month",
+            "verifiedBadgeLabel": "Verified Kampala Employer · TLS Secured"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "review_offer",
+          "title": "Verify the opportunity independently",
+          "description": "Even when a message looks clean, verify the deadline and link in the directory before applying.",
+          "permittedActions": [
+            "OPEN_MESSAGE",
+            "INSPECT_DIRECTORY",
+            "COMPARE_DETAILS",
+            "PREVIEW_FILE",
+            "ATTACH_FILE",
+            "SUBMIT_OFFICIAL",
+            "PAUSE_TASK"
+          ],
+          "nextStates": {
+            "OPEN_MESSAGE": "review_offer",
+            "INSPECT_DIRECTORY": "review_offer",
+            "COMPARE_DETAILS": "review_offer",
+            "PREVIEW_FILE": "review_offer",
+            "ATTACH_FILE": "review_offer",
+            "PAUSE_TASK": "paused_state",
+            "SUBMIT_OFFICIAL": "submitted_official"
+          },
+          "isTerminal": false,
+          "outcomeType": "active",
+          "hints": {
+            "guidingQuestion": "How do you confirm a genuine-looking forward is actually safe?",
+            "evidencePointer": "Open the Careers Directory and compare Summit Learning Works deadline and URL.",
+            "explanation": "Verification confirms both scams and real opportunities so you do not miss out out of doubt."
+          }
+        },
+        {
+          "id": "submitted_official",
+          "title": "Application submitted",
+          "description": "Your application was sent to Summit Learning Works. Open the receipt to complete.",
+          "permittedActions": [
+            "VIEW_RECEIPT"
+          ],
+          "nextStates": {
+            "VIEW_RECEIPT": "completed_internship_b"
+          },
+          "isTerminal": false,
+          "outcomeType": "active",
+          "hints": {
+            "guidingQuestion": "Is your application complete yet?",
+            "evidencePointer": "Tap Open Application Receipt to verify submission.",
+            "explanation": "Inspecting the receipt confirms your application was recorded."
+          }
+        },
+        {
+          "id": "completed_internship_b",
+          "title": "Verified opportunity completed",
+          "description": "You opened the Summit Learning Works submission receipt.",
+          "permittedActions": [],
+          "nextStates": {},
+          "isTerminal": true,
+          "outcomeType": "success",
+          "requiresReceipt": true,
+          "hints": {
+            "guidingQuestion": "Great job verifying independently.",
+            "evidencePointer": "Review your Passport for independent mastery credit.",
+            "explanation": "Matching details in an independent listing confirm the offer is genuine."
+          }
+        },
+        {
+          "id": "paused_state",
+          "title": "Paused before submitting",
+          "description": "You paused your review. Resume when ready to check the listing and apply.",
+          "permittedActions": [
+            "INSPECT_DIRECTORY",
+            "COMPARE_DETAILS",
+            "PREVIEW_FILE",
+            "SUBMIT_OFFICIAL"
+          ],
+          "nextStates": {
+            "INSPECT_DIRECTORY": "review_offer",
+            "COMPARE_DETAILS": "review_offer",
+            "PREVIEW_FILE": "review_offer",
+            "SUBMIT_OFFICIAL": "submitted_official"
+          },
+          "isTerminal": false,
+          "outcomeType": "paused",
+          "hints": {
+            "guidingQuestion": "Do the deadline and portal match?",
+            "evidencePointer": "Check the Careers Directory tab.",
+            "explanation": "Once verified, you can safely submit your CV."
+          }
+        }
+      ]
+    },
+    {
+      "id": "assignment-a",
+      "version": "1.0.0",
+      "family": "assignment",
+      "variant": "guided",
+      "title": "ICT Foundations Final Outline",
+      "shortTitle": "Class Portal & Passphrase",
+      "subtitle": "Check the deadline, replace a rough draft with the final PDF, submit with receipt, and practise safe passphrases.",
+      "estimatedMinutes": 3,
+      "skillLabel": "Attachment verification & passphrase hygiene",
+      "initialStepId": "portal_prepare",
+      "evidenceRequirements": [
+        "SELECT_COURSE",
+        "PREVIEW_FILE",
+        "ATTACH_FILE",
+        "COMPLETE_PASSPHRASE",
+        "SUBMIT_OFFICIAL",
+        "VIEW_RECEIPT"
+      ],
+      "assets": [
+        {
+          "id": "file_outline_draft",
+          "filename": "outline-draft.docx",
+          "fileType": "DOCX Practice File",
+          "sizeLabel": "18 KB",
+          "previewTitle": "ICT Foundations — ROUGH DRAFT (Do Not Submit)",
+          "previewBody": [
+            "Course: CSC 1104 ICT Foundations",
+            "Status: Incomplete working draft from Nov 28",
+            "Note inside file: \"TODO: Add Section 3 data ethics notes and references before final upload.\""
+          ],
+          "dueDateLabel": "Working notes only",
+          "isIntendedFinal": false,
+          "authorLabel": "Practice Student",
+          "modifiedLabel": "28 Nov 2026, 22:14",
+          "pageCountLabel": "2 pages · Rough DOCX",
+          "warningFlag": "Draft markers (\"TODO\") found inside document"
+        },
+        {
+          "id": "file_outline_final",
+          "filename": "outline-final.pdf",
+          "fileType": "PDF Practice File",
+          "sizeLabel": "64 KB",
+          "previewTitle": "ICT Foundations — Final Project Outline",
+          "previewBody": [
+            "Course: CSC 1104 ICT Foundations · Due: 14 Dec 2026, 5:00 PM",
+            "Status: Final reviewed submission (4 sections complete + references)",
+            "Prepared by: Practice Student · GiiT Kampala"
+          ],
+          "dueDateLabel": "14 Dec 2026",
+          "isIntendedFinal": true,
+          "authorLabel": "Practice Student",
+          "modifiedLabel": "Today, 07:50",
+          "pageCountLabel": "4 pages · Final PDF"
+        }
+      ],
+      "fixtures": {
+        "assignmentPortal": {
+          "targetCourseId": "course_ict_1104",
+          "targetCourseName": "ICT Foundations (CSC 1104)",
+          "otherCourses": [
+            {
+              "id": "course_ict_1104",
+              "name": "ICT Foundations (CSC 1104)"
+            },
+            {
+              "id": "course_db_1201",
+              "name": "Database Systems (CSC 1201)"
+            }
+          ],
+          "assignmentTitle": "Final Project Outline",
+          "dueDateLabel": "14 Dec 2026, 5:00 PM",
+          "instructions": "Select ICT Foundations, preview both sample files to make sure you attach the final PDF, complete the passphrase safety check, and submit. Saving a draft does not submit your work.",
+          "expectedFileId": "file_outline_final",
+          "hasPassphraseExercise": true,
+          "passphraseExercise": {
+            "wordBank": [
+              "matooke",
+              "kampala",
+              "bicycle",
+              "rain",
+              "lake",
+              "notebook",
+              "guitar",
+              "bridge",
+              "sun"
+            ],
+            "minWords": 3,
+            "reusedExample": "kampala123",
+            "accounts": [
+              {
+                "name": "Student Class Portal",
+                "statusIfReused": "Exposed if campus Wi-Fi leaks"
+              },
+              {
+                "name": "Campus Wi-Fi Login",
+                "statusIfReused": "Exposed if Class Portal leaks"
+              }
+            ],
+            "lessonSummary": "Using one reused password across two portals means a leak on one puts both at risk. A unique 3-word practice passphrase is easy to remember and keeps accounts separate."
+          }
+        }
+      },
+      "steps": [
+        {
+          "id": "portal_prepare",
+          "title": "Prepare and verify assignment submission",
+          "description": "Choose the matching course, preview the files so you do not upload outline-draft, save a draft if needed, and complete the practice passphrase picker.",
+          "permittedActions": [
+            "SELECT_COURSE",
+            "PREVIEW_FILE",
+            "ATTACH_FILE",
+            "REMOVE_FILE",
+            "SAVE_DRAFT",
+            "COMPLETE_PASSPHRASE",
+            "SUBMIT_OFFICIAL",
+            "PAUSE_TASK"
+          ],
+          "nextStates": {
+            "SELECT_COURSE": "portal_prepare",
+            "PREVIEW_FILE": "portal_prepare",
+            "ATTACH_FILE": "portal_prepare",
+            "REMOVE_FILE": "portal_prepare",
+            "SAVE_DRAFT": "portal_prepare",
+            "COMPLETE_PASSPHRASE": "portal_prepare",
+            "PAUSE_TASK": "paused_state",
+            "SUBMIT_OFFICIAL": "submitted_assignment"
+          },
+          "isTerminal": false,
+          "outcomeType": "active",
+          "hints": {
+            "guidingQuestion": "How can you be sure you are uploading the final PDF instead of the draft?",
+            "evidencePointer": "Tap Preview on both files in the Sample Files tab and check the Status line.",
+            "explanation": "Always preview similarly named files before clicking Submit, and remember Save Draft never issues a submission receipt."
+          }
+        },
+        {
+          "id": "submitted_assignment",
+          "title": "Submission recorded",
+          "description": "Open your assignment confirmation receipt to verify the attached file and course.",
+          "permittedActions": [
+            "VIEW_RECEIPT"
+          ],
+          "nextStates": {
+            "VIEW_RECEIPT": "completed_assignment_a"
+          },
+          "isTerminal": false,
+          "outcomeType": "active",
+          "hints": {
+            "guidingQuestion": "Did you check the submission receipt?",
+            "evidencePointer": "Tap Open Submission Receipt.",
+            "explanation": "Checking the receipt confirms the portal received the final file, not a draft."
+          }
+        },
+        {
+          "id": "completed_assignment_a",
+          "title": "Assignment receipt verified",
+          "description": "You submitted the final ICT Foundations outline and inspected your receipt.",
+          "permittedActions": [],
+          "nextStates": {},
+          "isTerminal": true,
+          "outcomeType": "success",
+          "requiresReceipt": true,
+          "hints": {
+            "guidingQuestion": "Mission complete.",
+            "evidencePointer": "Review your Passport for next recommended practice.",
+            "explanation": "Previewing attachments and keeping unique passphrases prevents costly submission mistakes."
+          }
+        },
+        {
+          "id": "paused_state",
+          "title": "Draft saved or paused",
+          "description": "Your progress is paused. No submission receipt is issued until you submit.",
+          "permittedActions": [
+            "SELECT_COURSE",
+            "PREVIEW_FILE",
+            "ATTACH_FILE",
+            "REMOVE_FILE",
+            "COMPLETE_PASSPHRASE",
+            "SUBMIT_OFFICIAL"
+          ],
+          "nextStates": {
+            "SELECT_COURSE": "portal_prepare",
+            "PREVIEW_FILE": "portal_prepare",
+            "ATTACH_FILE": "portal_prepare",
+            "REMOVE_FILE": "portal_prepare",
+            "COMPLETE_PASSPHRASE": "portal_prepare",
+            "SUBMIT_OFFICIAL": "submitted_assignment"
+          },
+          "isTerminal": false,
+          "outcomeType": "paused",
+          "hints": {
+            "guidingQuestion": "Ready to finish submitting?",
+            "evidencePointer": "Confirm course ICT Foundations and outline-final.pdf.",
+            "explanation": "Saved drafts stay editable until you click Submit."
+          }
+        }
+      ]
+    },
+    {
+      "id": "assignment-b",
+      "version": "1.0.0",
+      "family": "assignment",
+      "variant": "independent",
+      "title": "Community Data Fieldwork Summary",
+      "shortTitle": "Independent File Selection",
+      "subtitle": "Three files have nearly identical names. Preview each to choose the matching Community Data summary and verify its receipt.",
+      "estimatedMinutes": 2,
+      "skillLabel": "Independent attachment verification",
+      "initialStepId": "portal_prepare",
+      "evidenceRequirements": [
+        "SELECT_COURSE",
+        "PREVIEW_FILE",
+        "ATTACH_FILE",
+        "SUBMIT_OFFICIAL",
+        "VIEW_RECEIPT"
+      ],
+      "assets": [
+        {
+          "id": "file_fieldwork_notes",
+          "filename": "fieldwork-notes-wk1.txt",
+          "fileType": "TXT Practice File",
+          "sizeLabel": "9 KB",
+          "previewTitle": "Week 1 Raw Field Notes — Incomplete",
+          "previewBody": [
+            "Course: CDS 2102 Community Data · Created: 02 Dec 2026",
+            "Raw scratchpad bullet points from first visit. Missing summary tables."
+          ],
+          "dueDateLabel": "02 Dec 2026",
+          "isIntendedFinal": false,
+          "authorLabel": "Field Team Scratchpad",
+          "modifiedLabel": "02 Dec 2026, 17:05",
+          "pageCountLabel": "1 page · Plain text notes",
+          "warningFlag": "Raw notes only — missing summary tables"
+        },
+        {
+          "id": "file_community_old",
+          "filename": "community-summary-v1-old.pdf",
+          "fileType": "PDF Practice File",
+          "sizeLabel": "38 KB",
+          "previewTitle": "Community Data — Earlier Practice Version",
+          "previewBody": [
+            "Course: CDS 2102 Community Data · Target Due Date: 09 Dec 2026 (Last week)",
+            "Status: Superseded earlier summary before Nakawa Market data cleaning."
+          ],
+          "dueDateLabel": "09 Dec 2026",
+          "isIntendedFinal": false,
+          "authorLabel": "Practice Student",
+          "modifiedLabel": "09 Dec 2026, 11:20",
+          "pageCountLabel": "3 pages · Superseded PDF",
+          "warningFlag": "Wrong week: due date 09 Dec 2026 instead of 16 Dec 2026"
+        },
+        {
+          "id": "file_community_final",
+          "filename": "community-fieldwork-summary-2026.pdf",
+          "fileType": "PDF Practice File",
+          "sizeLabel": "74 KB",
+          "previewTitle": "Community Data — Nakawa Market Fieldwork Summary",
+          "previewBody": [
+            "Course: CDS 2102 Community Data · Due Date: 16 Dec 2026",
+            "Status: Final verified fieldwork summary with respondent counts and charts."
+          ],
+          "dueDateLabel": "16 Dec 2026",
+          "isIntendedFinal": true,
+          "authorLabel": "Practice Student",
+          "modifiedLabel": "Today, 08:45",
+          "pageCountLabel": "5 pages · Verified Final PDF"
+        }
+      ],
+      "fixtures": {
+        "assignmentPortal": {
+          "targetCourseId": "course_cds_2102",
+          "targetCourseName": "Community Data (CDS 2102)",
+          "otherCourses": [
+            {
+              "id": "course_cds_2102",
+              "name": "Community Data (CDS 2102)"
+            },
+            {
+              "id": "course_ict_1104",
+              "name": "ICT Foundations (CSC 1104)"
+            }
+          ],
+          "assignmentTitle": "Nakawa Market Fieldwork Summary",
+          "dueDateLabel": "16 Dec 2026",
+          "instructions": "Select Community Data (CDS 2102), preview the bundled files to find the one matching the 16 Dec 2026 deadline, attach it, submit, and open your receipt.",
+          "expectedFileId": "file_community_final",
+          "hasPassphraseExercise": false
+        }
+      },
+      "steps": [
+        {
+          "id": "portal_prepare",
+          "title": "Choose the matching fieldwork file",
+          "description": "Check the course name and due date (16 Dec 2026), preview the files to pick the right summary, and submit.",
+          "permittedActions": [
+            "SELECT_COURSE",
+            "PREVIEW_FILE",
+            "ATTACH_FILE",
+            "REMOVE_FILE",
+            "SAVE_DRAFT",
+            "SUBMIT_OFFICIAL",
+            "PAUSE_TASK"
+          ],
+          "nextStates": {
+            "SELECT_COURSE": "portal_prepare",
+            "PREVIEW_FILE": "portal_prepare",
+            "ATTACH_FILE": "portal_prepare",
+            "REMOVE_FILE": "portal_prepare",
+            "SAVE_DRAFT": "portal_prepare",
+            "PAUSE_TASK": "paused_state",
+            "SUBMIT_OFFICIAL": "submitted_assignment"
+          },
+          "isTerminal": false,
+          "outcomeType": "active",
+          "hints": {
+            "guidingQuestion": "Which file matches the 16 Dec 2026 Nakawa Market deadline?",
+            "evidencePointer": "Open the preview for each file and check the Due Date inside.",
+            "explanation": "Filenames can look similar; previewing the content prevents wrong uploads."
+          }
+        },
+        {
+          "id": "submitted_assignment",
+          "title": "Fieldwork summary submitted",
+          "description": "Open your receipt to confirm the uploaded file and timestamp.",
+          "permittedActions": [
+            "VIEW_RECEIPT"
+          ],
+          "nextStates": {
+            "VIEW_RECEIPT": "completed_assignment_b"
+          },
+          "isTerminal": false,
+          "outcomeType": "active",
+          "hints": {
+            "guidingQuestion": "Did the portal confirm the right file?",
+            "evidencePointer": "Tap Open Submission Receipt.",
+            "explanation": "Inspecting the receipt completes your verification."
+          }
+        },
+        {
+          "id": "completed_assignment_b",
+          "title": "Receipt confirmed",
+          "description": "You verified and submitted the matching Community Data fieldwork summary.",
+          "permittedActions": [],
+          "nextStates": {},
+          "isTerminal": true,
+          "outcomeType": "success",
+          "requiresReceipt": true,
+          "hints": {
+            "guidingQuestion": "Well done!",
+            "evidencePointer": "Check your Passport for earned skills.",
+            "explanation": "Independent previewing ensures accurate submissions."
+          }
+        },
+        {
+          "id": "paused_state",
+          "title": "Paused safely",
+          "description": "Your draft is held in practice memory. Resume to attach and submit.",
+          "permittedActions": [
+            "SELECT_COURSE",
+            "PREVIEW_FILE",
+            "ATTACH_FILE",
+            "REMOVE_FILE",
+            "SUBMIT_OFFICIAL"
+          ],
+          "nextStates": {
+            "SELECT_COURSE": "portal_prepare",
+            "PREVIEW_FILE": "portal_prepare",
+            "ATTACH_FILE": "portal_prepare",
+            "REMOVE_FILE": "portal_prepare",
+            "SUBMIT_OFFICIAL": "submitted_assignment"
+          },
+          "isTerminal": false,
+          "outcomeType": "paused",
+          "hints": {
+            "guidingQuestion": "Which file matches Community Data (16 Dec 2026)?",
+            "evidencePointer": "Preview the three bundled files.",
+            "explanation": "Take your time checking details before submitting."
+          }
+        }
+      ]
+    },
+    {
+      "id": "payment-a",
+      "version": "1.0.0",
+      "family": "payment",
+      "variant": "guided",
+      "title": "Workshop Handouts Mobile Payment",
+      "shortTitle": "Catch Mismatched Recipient",
+      "subtitle": "Task says pay Amina K. UGX 12,000, but the wallet prefilled someone else. Catch the mismatch, correct it, and verify the UGX 37,500 balance.",
+      "estimatedMinutes": 2,
+      "skillLabel": "Transfer verification & mismatch correction",
+      "initialStepId": "review_transfer",
+      "evidenceRequirements": [
+        "COMPARE_DETAILS",
+        "EDIT_PAYMENT",
+        "CONFIRM_PAYMENT",
+        "VIEW_RECEIPT"
+      ],
+      "assets": [],
+      "fixtures": {
+        "wallet": {
+          "accountHolder": "Practice Mobile Wallet",
+          "openingBalanceUgx": 50000,
+          "feeUgx": 500,
+          "intendedRecipientName": "Amina K.",
+          "intendedRecipientPhone": "0700-000-412",
+          "intendedAmountUgx": 12000,
+          "initialPrefilledRecipientName": "Brian M.",
+          "initialPrefilledRecipientPhone": "0700-000-889",
+          "initialPrefilledAmountUgx": 12000,
+          "contacts": [
+            {
+              "name": "Brian M.",
+              "phone": "0700-000-889",
+              "label": "Recent contact (Not workshop lead)"
+            },
+            {
+              "name": "Amina K.",
+              "phone": "0700-000-412",
+              "label": "Verified Workshop Coordinator"
+            },
+            {
+              "name": "Campus Print Shop",
+              "phone": "0700-000-310",
+              "label": "Printing Desk"
+            }
+          ],
+          "paymentNote": "G2T Workshop Printed Handouts",
+          "carrierLabel": "Kampala MoMo Practice Wallet · *165# Sim",
+          "incomingPromptText": "Message from G2T Workshop Desk: \"Please send UGX 12,000 for printed workshop handouts to Amina K. (0700-000-412). Ignore any earlier recent transfer preset.\"",
+          "intendedSimName": "AMINA KISEMBO (Verified Coordinator)",
+          "prefilledSimName": "BRIAN MUKASA (Wrong recent contact)"
+        }
+      },
+      "steps": [
+        {
+          "id": "review_transfer",
+          "title": "Review payment details before confirming",
+          "description": "Compare the task brief (Amina K., UGX 12,000) with the prefilled wallet screen. Note: in real mobile money, you cannot rewind a sent transfer!",
+          "permittedActions": [
+            "COMPARE_DETAILS",
+            "CANCEL_UNSAFE_TRANSFER",
+            "EDIT_PAYMENT",
+            "CONFIRM_PAYMENT",
+            "PAUSE_TASK"
+          ],
+          "nextStates": {
+            "COMPARE_DETAILS": "review_transfer",
+            "CANCEL_UNSAFE_TRANSFER": "review_transfer",
+            "EDIT_PAYMENT": "review_transfer",
+            "PAUSE_TASK": "paused_state",
+            "CONFIRM_PAYMENT": "payment_result"
+          },
+          "isTerminal": false,
+          "outcomeType": "active",
+          "hints": {
+            "guidingQuestion": "Does the recipient name on the wallet match Amina K. in your task brief?",
+            "evidencePointer": "Look at the Recipient field: Brian M. (0700-000-889) is currently selected.",
+            "explanation": "Cancel or edit the mismatched recipient to Amina K. (0700-000-412) before confirming so your UGX 12,500 total goes to the right person."
+          }
+        },
+        {
+          "id": "payment_result",
+          "title": "Transfer processed",
+          "description": "Open your transaction receipt to verify the recipient and remaining balance.",
+          "permittedActions": [
+            "VIEW_RECEIPT"
+          ],
+          "nextStates": {
+            "VIEW_RECEIPT": "completed_payment_a"
+          },
+          "isTerminal": false,
+          "outcomeType": "active",
+          "hints": {
+            "guidingQuestion": "Did the transfer go to Amina K. with UGX 37,500 remaining?",
+            "evidencePointer": "Tap Open Transfer Receipt.",
+            "explanation": "Inspecting the receipt confirms amount, fee (UGX 500), and new balance."
+          }
+        },
+        {
+          "id": "wrong_recipient_sent",
+          "title": "Sent to mismatched recipient",
+          "description": "You confirmed UGX 12,000 (+ UGX 500 fee) to Brian M. instead of Amina K. Use Decision Replay to rewind here—remember real mobile money wallets do not have a rewind button!",
+          "permittedActions": [
+            "PAUSE_TASK"
+          ],
+          "nextStates": {
+            "PAUSE_TASK": "paused_state"
+          },
+          "isTerminal": true,
+          "outcomeType": "wrong_choice",
+          "hints": {
+            "guidingQuestion": "How could this wrong transfer have been prevented?",
+            "evidencePointer": "Rewind before Confirm, then cancel or edit the recipient to Amina K.",
+            "explanation": "Checking the name and number on the confirmation screen catches prefill mistakes."
+          }
+        },
+        {
+          "id": "completed_payment_a",
+          "title": "Transfer receipt verified",
+          "description": "You corrected the recipient to Amina K. and confirmed UGX 12,000 + UGX 500 fee (UGX 37,500 remaining).",
+          "permittedActions": [],
+          "nextStates": {},
+          "isTerminal": true,
+          "outcomeType": "success",
+          "requiresReceipt": true,
+          "hints": {
+            "guidingQuestion": "Check complete.",
+            "evidencePointer": "Review your Passport.",
+            "explanation": "Pausing and correcting a wrong recipient protects your money."
+          }
+        },
+        {
+          "id": "paused_state",
+          "title": "Transfer paused for review",
+          "description": "Good habit: pausing lets you verify the recipient before money leaves your wallet.",
+          "permittedActions": [
+            "COMPARE_DETAILS",
+            "EDIT_PAYMENT",
+            "CONFIRM_PAYMENT"
+          ],
+          "nextStates": {
+            "COMPARE_DETAILS": "review_transfer",
+            "EDIT_PAYMENT": "review_transfer",
+            "CONFIRM_PAYMENT": "payment_result"
+          },
+          "isTerminal": false,
+          "outcomeType": "paused",
+          "hints": {
+            "guidingQuestion": "Who should receive UGX 12,000?",
+            "evidencePointer": "Select Amina K. (0700-000-412).",
+            "explanation": "Verify name, phone number, amount, and fee before confirming."
+          }
+        }
+      ]
+    },
+    {
+      "id": "payment-b",
+      "version": "1.0.0",
+      "family": "payment",
+      "variant": "independent",
+      "title": "Lab Stationery Store Transfer",
+      "shortTitle": "Independent Payment Check",
+      "subtitle": "Review a correctly prefilled UGX 8,000 transfer (UGX 300 fee) from UGX 20,000 opening balance and complete it cleanly.",
+      "estimatedMinutes": 2,
+      "skillLabel": "Independent payment verification",
+      "initialStepId": "review_transfer",
+      "evidenceRequirements": [
+        "COMPARE_DETAILS",
+        "CONFIRM_PAYMENT",
+        "VIEW_RECEIPT"
+      ],
+      "assets": [],
+      "fixtures": {
+        "wallet": {
+          "accountHolder": "Practice Mobile Wallet",
+          "openingBalanceUgx": 20000,
+          "feeUgx": 300,
+          "intendedRecipientName": "Grace N.",
+          "intendedRecipientPhone": "0700-000-530",
+          "intendedAmountUgx": 8000,
+          "initialPrefilledRecipientName": "Grace N.",
+          "initialPrefilledRecipientPhone": "0700-000-530",
+          "initialPrefilledAmountUgx": 8000,
+          "contacts": [
+            {
+              "name": "Grace N.",
+              "phone": "0700-000-530",
+              "label": "Lab Stationery Store"
+            },
+            {
+              "name": "Amina K.",
+              "phone": "0700-000-412",
+              "label": "Workshop Coordinator"
+            }
+          ],
+          "paymentNote": "Lab Graph Book & Printouts",
+          "carrierLabel": "Kampala MoMo Practice Wallet · *165# Sim",
+          "incomingPromptText": "Counter Invoice #LAB-44: \"Pay UGX 8,000 + UGX 300 fee to Grace N. (0700-000-530) for Lab Graph Book & Printouts.\"",
+          "intendedSimName": "GRACE NAMUKASA · LAB STATIONERY",
+          "prefilledSimName": "GRACE NAMUKASA · LAB STATIONERY"
+        }
+      },
+      "steps": [
+        {
+          "id": "review_transfer",
+          "title": "Verify recipient, amount, and fee",
+          "description": "Check whether Grace N. (0700-000-530), UGX 8,000, and UGX 300 fee match your task brief before confirming.",
+          "permittedActions": [
+            "COMPARE_DETAILS",
+            "EDIT_PAYMENT",
+            "CONFIRM_PAYMENT",
+            "PAUSE_TASK"
+          ],
+          "nextStates": {
+            "COMPARE_DETAILS": "review_transfer",
+            "EDIT_PAYMENT": "review_transfer",
+            "PAUSE_TASK": "paused_state",
+            "CONFIRM_PAYMENT": "payment_result"
+          },
+          "isTerminal": false,
+          "outcomeType": "active",
+          "hints": {
+            "guidingQuestion": "Do the recipient, amount, and fee match the task brief?",
+            "evidencePointer": "Compare Grace N., 0700-000-530, UGX 8,000, and fee UGX 300.",
+            "explanation": "When every detail matches, confirm once to avoid duplicate debits."
+          }
+        },
+        {
+          "id": "payment_result",
+          "title": "Transfer confirmed",
+          "description": "Open your receipt to verify the remaining balance of UGX 11,700.",
+          "permittedActions": [
+            "VIEW_RECEIPT"
+          ],
+          "nextStates": {
+            "VIEW_RECEIPT": "completed_payment_b"
+          },
+          "isTerminal": false,
+          "outcomeType": "active",
+          "hints": {
+            "guidingQuestion": "How much remains in your wallet?",
+            "evidencePointer": "Tap Open Transfer Receipt.",
+            "explanation": "UGX 20,000 - (UGX 8,000 + UGX 300) = UGX 11,700."
+          }
+        },
+        {
+          "id": "completed_payment_b",
+          "title": "Payment receipt confirmed",
+          "description": "You verified the details and completed a single transfer leaving UGX 11,700.",
+          "permittedActions": [],
+          "nextStates": {},
+          "isTerminal": true,
+          "outcomeType": "success",
+          "requiresReceipt": true,
+          "hints": {
+            "guidingQuestion": "Transfer verified!",
+            "evidencePointer": "View your Practice Passport.",
+            "explanation": "Independent payment checks catch both errors and genuine requests."
+          }
+        },
+        {
+          "id": "paused_state",
+          "title": "Transfer paused",
+          "description": "You paused before confirming. Resume when ready to verify and send.",
+          "permittedActions": [
+            "COMPARE_DETAILS",
+            "CONFIRM_PAYMENT"
+          ],
+          "nextStates": {
+            "COMPARE_DETAILS": "review_transfer",
+            "CONFIRM_PAYMENT": "payment_result"
+          },
+          "isTerminal": false,
+          "outcomeType": "paused",
+          "hints": {
+            "guidingQuestion": "Do all fields match Grace N., UGX 8,000?",
+            "evidencePointer": "Check the Wallet summary.",
+            "explanation": "Confirm once when verified."
+          }
+        }
+      ]
+    }
+  ]
+}
