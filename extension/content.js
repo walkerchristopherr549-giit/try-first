@@ -439,10 +439,27 @@
     }
   }
 
+  function isGoogleSearchPage() {
+    try {
+      var host = window.location.hostname.toLowerCase();
+      var path = window.location.pathname;
+      var isGoogle =
+        host === 'www.google.com' ||
+        host === 'google.com' ||
+        /^www\.google\.[a-z.]+$/.test(host) ||
+        /^google\.[a-z.]+$/.test(host);
+      return isGoogle && (path === '/search' || path === '/url' || path === '/' || path === '/webhp');
+    } catch (err) {
+      return false;
+    }
+  }
+
   function handleGuardedActivation(event, anchor) {
     if (!guardEnabled || !window.TryFirstLinkGuard) return;
     if (anchor.getAttribute('data-tryfirst-bypass') === '1') return;
     if (anchor.hasAttribute('download')) return;
+    // Don't flag Google search result links.
+    if (isGoogleSearchPage()) return;
 
     var href = anchor.href;
     if (!href || href.indexOf('http') !== 0) return;
@@ -454,6 +471,10 @@
     } catch (e) {
       return;
     }
+
+    var result = window.TryFirstLinkGuard.inspectUrl(href);
+    // Real/safe links open normally with no warning.
+    if (result.verdict === 'safe') return;
 
     // External link activations are stopped before the browser connects to the
     // destination when JavaScript receives the event in time.
@@ -473,7 +494,6 @@
       if (openVerifyTab(href)) return;
     }
 
-    var result = window.TryFirstLinkGuard.inspectUrl(href);
     if (result.verdict === 'danger' || result.verdict === 'caution') {
       recordBlockedEvent(href, result);
     }

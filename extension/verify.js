@@ -105,6 +105,22 @@
     }
   }
 
+  // Real/safe links should open without a warning screen.
+  if (result.verdict === 'safe') {
+    var safeTarget = CORE ? CORE.normalizeNavigationUrl(targetUrl) : targetUrl;
+    if (safeTarget) {
+      if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
+        chrome.runtime.sendMessage(
+          { type: 'APPROVE_NAVIGATION', url: safeTarget, verdict: 'safe' },
+          function () { void chrome.runtime.lastError; window.location.replace(safeTarget); }
+        );
+      } else {
+        window.location.replace(safeTarget);
+      }
+    }
+    return;
+  }
+
   function appendContactRow(label, items, prefix) {
     if (!items || !items.length) return;
     var row = document.createElement('div');

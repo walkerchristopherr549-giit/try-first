@@ -157,6 +157,16 @@ if (chrome.webNavigation && chrome.webNavigation.onBeforeNavigate) {
         setTabBadge(details.tabId, '', '#065F46');
         return;
       }
+
+      // Real/safe links open normally with no warning page.
+      var inspection = globalThis.TryFirstLinkGuard
+        ? globalThis.TryFirstLinkGuard.inspectUrl(details.url)
+        : null;
+      if (inspection && inspection.verdict === 'safe') {
+        setTabBadge(details.tabId, '', '#065F46');
+        return;
+      }
+
       setTabBadge(details.tabId, '?', '#B45309');
       chrome.tabs.update(
         details.tabId,

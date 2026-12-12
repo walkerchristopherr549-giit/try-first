@@ -175,9 +175,10 @@ Changed in V2:
   warning page in a new tab.
 - TryFirst's own pages (`/check`, `/admin`, `/v/*`) are skipped so students do
   not get a second, contradictory prompt.
-- Blocked (danger) results have **no onward action**. Caution results keep a
-  clearly secondary, explicitly labelled **Continue anyway (not recommended)**
-  for desktop users who typed an unknown address.
+- Google search result pages are skipped so search answers are not flagged.
+- Links that pass the local check as **safe/real** open normally with no
+  warning screen. Unknown/caution links still show a warning; blocked (danger)
+  results have **no onward action**.
 - The safe back action returns to the previous page, or to a local safe landing
   page when there is no history. No dead end.
 - Copy now says the extension checks the **address text only** and does not
